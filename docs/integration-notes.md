@@ -982,3 +982,49 @@ The platformer keeps its play and gets a new look. The levels, the hero's physic
   - Seeds 1, 2, 3, 4, 5, 7 and 9, with their mutators.
   - A death and restart, and a tower cut and collapse on the new grid.
   - The evening handoff: the veil hides while the game runs and returns when it stops, and the canvas shows the tint (blue fell from 56 to 38 on average).
+
+## Terraform: a new game card (2026-11-28)
+
+`games/terraform.js`, registered as `terraform` ("Terraform").
+
+- **Play:** a strip of greebleworks city scrolls by and loops round (420 cells of 3 px, about 52 s a lap).
+  - **Phase 1:** each tap sends a spore bomb, a moss laser or a swarm of mutant frogs, and the city turns into a verdant jungle.
+  - **Phase 2:** when it is all green, the taps send a girder constructor, greeble painting or a swarm of construction drones, and the city is built back.
+  - **Then** phase 1 again, round and round.
+  - **No interface:** which of its phase's three abilities a tap sends changes at random, every 2.5–6.5 s and now and then after a tap. The score pill is hidden while empty.
+  - **Autopilot:** it aims at the top of the on-screen column with the most still to turn, every 0.8–1.5 s. A phase takes it 2–2.5 minutes; tapping is faster.
+- **Two pictures:** every cell holds both the city and the jungle and shows one of them, so a phase ends exactly when every cell that differs has turned.
+  - **The city:** towers from the platformer's greebleworks facades (fallback facades until they bake), with setbacks, antennas with blinking lights and lit windows, some flickering.
+  - **The jungle:**
+    - A mossy floor that rolls (noise that repeats with the loop, so there is no seam).
+    - Overgrown stumps where the towers stood.
+    - Giant trees with flared roots, side branches and leafy crowns, holes in the leaves and glowing fruit.
+    - Clusters of fungus spires, hanging vines with buds, and ferns.
+  - **The creep:** what has turned spreads slowly to its neighbours, faster past 80%. At 94% a sweep goes round the loop and finishes the rest.
+- **The falling sand on top** (a real simulation over the loop at 60 Hz, in sleeping 16 × 16 chunks):
+  - Where a cell turns into open air, its material may crumble into a grain that falls and piles: sand and rubble from the city, leaf litter from the jungle.
+  - Twice a second a flood fill from the ground covers the view and a margin. Any part of the old picture left without support (a tower's top over a hole eaten through it, a crown whose trunk is gone) turns at once and drops as a falling chunk, which crushes into the debris below and shatters.
+  - Bombs throw grains that fly, land and settle into the sand, and frogs eat down through roofs as they land.
+  - Resting grains compost into moss (or crumble to dust) and fade, so the picture comes clean.
+- **The abilities:**
+  - **Spore bomb:** it falls to the tap, bursts with a flash, throws out a crater's worth of grains, and a ragged growth front spreads from it.
+  - **Moss laser:** a beam from the sky sweeps across, burning each column green from the top down.
+  - **Mutant frogs:** 7–12 of them, some with three eyes, with glowing throats when they croak. They hop about for 7–11 s, each landing a splash of green, then sink into the moss.
+  - **Girders:** an orange lattice rises from the street over the nearest tower's span, and the tower fills in behind it, sparks at the top.
+  - **Greeble paint:** a spray head zigzags over the spot and the facades come back under it in a spray of neon flecks.
+  - **Construction drones:** 5–8 of them, rotors and nav lights blinking. They fly to cells still to build (lowest first), weld, and move on.
+  - **Phase change:** the old phase's tools leave.
+- **The finishes:** fireflies rise over the new jungle; when the city is back, its lights surge and sparks burst in the sky.
+- **Around it:** the platformer's bakes are shared.
+  - The cold-rain sky and far city crossfade into the green spire forest and canopy as the strip greens.
+  - Haze, drizzle turning to fireflies, the mood's wash, and the vignette with its grain.
+  - Like the platformer, it draws at 1.5× at most, steps down if frames run slow, and draws evening's filter itself.
+  - Mutators that mean nothing here (gravity, size, swarm, glass, trails, wobble, party, chaos) are not rolled.
+- **In the feed:**
+  - **Current packages:** while the package carries no terraform posts, a fresh one is dealt into the day feed every 16 posts (`settings.terraformInFeed`, on unless set to false).
+  - **Future packages:** `tools/data/config.json` and `tools/build-package.mjs` list it.
+  - **Elsewhere:** it shows in Settings → Jump to, with its hint.
+- **Tested** headless with no errors:
+  - Seeds 1, 2, 3 and 5 (with mirror, slow, invert and mono) through a whole cycle with the autopilot.
+  - Each ability fired by hand.
+- **Cost:** about 2.6 ms of JS a frame at 4× CPU throttle: drawing 2.0 ms, the step about 0.6 ms (the sand 0.15, the collapse check 0.06).

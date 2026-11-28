@@ -1,4 +1,5 @@
 import { Platformer } from './platformer.js';
+import { Terraform } from './terraform.js';
 import { RailRaider } from './railraider.js';
 import { Garden } from './garden/game.js';
 import { Rocks } from './rocks.js';
@@ -29,7 +30,7 @@ import { Pong } from './pong.js';
 import { PegShot } from './peggle.js';
 import { Juggle } from './juggle.js';
 
-export const GAMES = { garden: Garden, plinko: Plinko, breakout: Breakout, merge: Merge, dash: Dash, flappy: Flap, tetris: Tetris, pong: Pong, peggle: PegShot, juggle: Juggle, platformer: Platformer, racer: RailRaider, raycast: HellMaze, rocks: Rocks, sling: Sling,
+export const GAMES = { garden: Garden, plinko: Plinko, breakout: Breakout, merge: Merge, dash: Dash, flappy: Flap, tetris: Tetris, pong: Pong, peggle: PegShot, juggle: Juggle, platformer: Platformer, terraform: Terraform, racer: RailRaider, raycast: HellMaze, rocks: Rocks, sling: Sling,
   chess: Chess, dice: Dice, cards: Cards, monsters: Monsters, fighter: Fighter,
   starfox: Flight, ski: Ski, robotron: Robotron, crokinole: Crokinole, survivors: Survivors, graves: Graves, expedition: Expedition,
   wordle: Wordle, bee: Bee, wordsearch: WordSearch, wheel: Wheel, hangman: Hangman, vocab: Vocab, ladder: Ladder, t2048: Twenty48, arrows: Arrows, jrpg: Jrpg, hack: Hack, outland: Outland };
@@ -37,7 +38,7 @@ export const GAMES = { garden: Garden, plinko: Plinko, breakout: Breakout, merge
 export const GAME_NAMES = {
   garden: 'Garden', vitriol: 'Vitriol', cavecrawler: 'Cave Crawler',
   plinko: 'Plinko', breakout: 'Breakout', merge: 'Merge', dash: 'Dash', flappy: 'Flap', tetris: 'Tetris', pong: 'Pong', peggle: 'Peg Shot', juggle: 'Juggle',
-  platformer: 'Platformer', racer: 'Rail Raider', raycast: 'Hell Maze', rocks: 'Rocks', sling: 'Slingshot', outland: 'Outland',
+  platformer: 'Platformer', terraform: 'Terraform', racer: 'Rail Raider', raycast: 'Hell Maze', rocks: 'Rocks', sling: 'Slingshot', outland: 'Outland',
   chess: 'Chess', dice: 'Yacht Dice', cards: 'Joker Hands', monsters: 'Monster Battle', fighter: 'Street Brawl',
   starfox: 'Sky Fox', expedition: 'Expeditions', ski: 'Downhill', graves: 'Grave Merge', survivors: 'Cave Horde', robotron: 'Robo Arena', crokinole: 'Crokinole',
   wordle: 'Five Letters', bee: 'Spelling Hive', wordsearch: 'Word Search', wheel: 'Letter Wheel', hangman: 'Hangman', vocab: 'Vocab Quiz', ladder: 'Word Ladder', t2048: '2048', arrows: 'Arrow Escape', jrpg: 'Crystal Quest', hack: 'Crypt Hack'
@@ -56,6 +57,7 @@ export const GAME_HINT = {
   garden: 'drag to walk, or tap a spot to walk there · lifts rise to the sky realm from the towers and under the islands, and great lifts go down to the deep from the canyons and the city · find the twelve treasures · ☰ for the map',
   plinko: 'tap to drop a ball', breakout: 'drag to move the paddle', merge: 'drag to aim, release to drop · two alike merge (on the planet, aim around the core)', dash: 'tap to jump (twice to double-jump)',
   flappy: 'tap to flap', tetris: 'tap beside the piece to move, tap the piece to turn, drag to slide, swipe down to drop, swipe up to hold · every full line is lifted out as a saying', pong: 'drag to move your paddle', peggle: 'aim, release to shoot', juggle: 'tap the balls to keep them up',
+  terraform: 'tap anywhere · what a tap sends changes by itself · turn the city into jungle, then build it back',
   platformer: 'tap to jump, twice to double-jump · ladders, pads and springs work by themselves · grab power-ups', racer: 'drag to aim, hold to fire · shoot down bolts and dynamite · crates hold steam and upgrades · tap an arrow at a junction to pick your line', raycast: 'drag sideways to turn, up/down to walk · tap to fire, hold to keep firing · tap the weapon bar to switch · find the key, reach the glowing exit',
   rocks: 'tap to shoot, hold to thrust toward your finger', sling: 'drag back from the sling and let go · tap in flight for the shot\'s trick · drag the sky to look around',
   chess: 'tap a white piece, then its destination', dice: 'tap the cup or ROLL to shake, tap dice to hold, tap a row to score',

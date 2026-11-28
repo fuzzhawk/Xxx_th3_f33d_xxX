@@ -197,6 +197,8 @@ export class Feed {
     if (this.mode && this.mode !== 'day' && !this.focus) return this.nextModePost();
     // the garden visits the day feed too, every couple of dozen posts
     if (!this.focus && settings.gardenInFeed !== false && this.total - (this.lastDayGarden ?? -10) >= 22) { this.lastDayGarden = this.total; this.total++; return gardenPost('day', this.total); }
+    // Terraform comes round now and then while the package carries none of its own
+    if (!this.focus && settings.terraformInFeed !== false && !this.pools.game?.get('terraform')?.length && this.total - (this.lastTerra ?? -6) >= 16) { this.lastTerra = this.total; this.total++; return this.freshGame('terraform'); }
     // and the two whole games (Vitriol's story, Cave Crawler), taking turns, every dozen and a half
     if (!this.focus && settings.extGames !== false && this.total - (this.lastExt ?? -8) >= 17) {
       this.lastExt = this.total; this.total++;

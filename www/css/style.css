@@ -167,6 +167,7 @@ nav#tabs button.notify .badge-dot { display: block; }
 .stage .pill { font: 700 10.5px var(--mono); padding: 4px 8px; border-radius: 99px; background: rgba(0,0,0,.6); color: #fff; letter-spacing: .3px; backdrop-filter: blur(6px); }
 .stage .pill.auto { color: var(--ochre); }
 .stage .pill.live { color: var(--orange); }
+.stage .pill:empty { display: none; }
 .stage .pill.mod { color: #ffd6a8; background: rgba(181,83,47,.55); }
 .stage .autobtn { right: 10px; top: 10px; display: none; }
 .stage.playing .autobtn { display: flex; }

@@ -44,7 +44,7 @@ for (let l = 0; l < 256; l++) {
 }
 
 // a facade to paint towers with before greebleworks has baked any: concrete, floors, a grid of windows
-function fallbackTex(seed) {
+export function fallbackTex(seed) {
   const R = mulberry32(seed), w = 48, h = 64, data = new Uint32Array(w * h), glow = new Uint8Array(w * h);
   const base = [[58, 52, 46], [46, 48, 52], [64, 56, 44], [40, 42, 40]][seed % 4], fh = 6 + ((R() * 4) | 0), ww = 2 + ((R() * 2) | 0), wp = ww + 2 + ((R() * 2) | 0);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
