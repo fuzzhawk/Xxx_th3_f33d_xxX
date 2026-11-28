@@ -1028,3 +1028,58 @@ The platformer keeps its play and gets a new look. The levels, the hero's physic
   - Seeds 1, 2, 3 and 5 (with mirror, slow, invert and mono) through a whole cycle with the autopilot.
   - Each ability fired by hand.
 - **Cost:** about 2.6 ms of JS a frame at 4× CPU throttle: drawing 2.0 ms, the step about 0.6 ms (the sand 0.15, the collapse check 0.06).
+
+## Terraform, second version: a simulation in three layers under a storm (2026-11-28)
+
+The first version swapped cells between two prepared pictures. Now nothing is painted in: the city crumbles and the jungle grows by simulation, and the city is then laid back course by course. `games/terraform-sim.js` (new) holds one layer of the simulation; `games/terraform.js` runs three of them with the tools, the storm and the drawing.
+
+- **Three strips in parallax**, each a looping city of greebleworks facades on a street:
+  - Far: 2 px cells, 360 × 110, parallax 0.3, fogged.
+  - Middle: 3 px cells, 280 × 92, parallax 0.55.
+  - Near: 4 px cells, 240 × 84. This is the one the taps act on.
+  - A low mist lies between the middle strip and the near one.
+- **What happens in a layer (`Layer`):**
+  - **Materials:** concrete, glass, steel and the street; soil, moss, vine, wood, leaf, spire, bloom and root; and the loose sand, rubble, glass shards, litter, compost and seeds.
+  - **Plants:**
+    - Moss creeps over every surface it can cling to (walls, roofs, soil, the street) and rots the concrete it touches.
+    - Seeds fall and take on what they land on. On soil or rubble they grow trees (a trunk, two to four branches, leafy crowns that fill out ring by ring), fungus spires, vines or moss. On concrete they grow vines, moss or roots.
+    - Vines climb walls and eat into them. Roots crack concrete from inside.
+  - **The city crumbling:**
+    - Concrete rotted through crumbles: about half goes up as dust, the rest falls as grains.
+    - A flood fill from the ground (and soil) over the view drops anything left without support as a falling chunk, which shatters into what it was made of.
+    - Resting rubble rots to compost and compost to soil, shrinking as it goes, so the forest grows on low hills.
+  - **Rebuilding:**
+    - Each tower of the plan is laid course by course from the street up, as raw grey concrete (steel for masts), clearing whatever grows or lies in the way.
+    - It is then finished in its facade, with its windows lit.
+    - While it is built, the plants wither into litter, the litter and dust are carted off, and exposed soil erodes.
+- **Phase 1:**
+  - **The tools:**
+    - **Spore bomb:** it falls to the tap and bursts, cracking and throwing out the city there, flinging seeds and mossing every surface near.
+    - **Moss laser:** it sweeps and drills down through whatever city is under it, mossing the walls of the trench it cuts.
+    - **Mutant frogs:** they hop about, eating into the roofs they land on, leaving moss and now and then an egg that sprouts.
+  - **The rest of the time:** a spore rain falls, lightning strikes the far strips (and now and then the near one), cracking and seeding them, and moss and plants keep spreading by themselves.
+  - **The end:**
+    - Past 85%, the last of the near city rots fast from the top down.
+    - When none is left: the far cities fall too, a last spore rain falls, fireflies rise.
+- **Phase 2:**
+  - **The tools:**
+    - **Girders:** orange scaffolding rises over the nearest unfinished tower, and the tower rises inside it fast.
+    - **Greeble paint:** a spray head cuts the jungle away and finishes raw concrete in its facade.
+    - **Construction drones:** each flies to a tower with work to do and lays blocks of the next course (welding sparks), or finishes it.
+  - **The rest of the time:** builders lay a little everywhere on their own, much faster past 85%.
+  - **The end:** when the near city is built, the far ones are finished too, the last of the jungle withers, the soil is carted off, the lights surge and sparks burst. Then phase 1 again.
+- **The far strips keep pace** with the near one: a director measures each strip's progress twice a second.
+  - While it greens: lightning strikes the far strips more often, and their city rots faster, the further behind they fall.
+  - While it is built: they lay and finish more courses.
+- **The storm:**
+  - A dark sky, blue over the city and green over the forest.
+  - Three decks of cloud from tileable, domain-warped fractal noise (made once), drifting at different speeds and churning between two noise variants.
+  - Lightning every 2.5–7 s: jagged bolts, the clouds lit from inside.
+  - Rain that thins as the forest takes over.
+- **Unchanged:** no interface (random ability switching), the autopilot (it now aims at the column with the most city left, or the nearest tower with work), the evening filter drawn in-canvas, the adaptive resolution, and the feed wiring.
+- **Tested** headless with no errors:
+  - Seeds 1, 2, 3 and 5, each through a whole cycle with the autopilot. A cycle is about 4–5 minutes of game time on autopilot (sped up in the test); tapping is faster.
+  - Each tool fired by hand.
+- **Cost:** about 3.9 ms of JS a frame at 4× CPU throttle.
+  - The simulation is about 0.9 ms (the grains 0.43, the collapse checks 0.18).
+  - Drawing the three strips is 1.2 ms (the far ones are redrawn only when they scroll a column or every few frames).
