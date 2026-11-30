@@ -1083,3 +1083,28 @@ The first version swapped cells between two prepared pictures. Now nothing is pa
 - **Cost:** about 3.9 ms of JS a frame at 4× CPU throttle.
   - The simulation is about 0.9 ms (the grains 0.43, the collapse checks 0.18).
   - Drawing the three strips is 1.2 ms (the far ones are redrawn only when they scroll a column or every few frames).
+
+## Bladeview · Cityscape (standalone preview, not yet in the feed)
+
+- **What:** Bladeview's open views stand inside skylines forged by GREEBLEWORKS · Cityscape Foundry, in place of greebleworks' flat sky with its far city. It is built as its own page for review, `standalone/bladeview-city/index.html` (`node tools/build-bladeview.mjs --city`). The feed card and `www/**` are unchanged, so the APK is not rebuilt.
+- **The Foundry as a module:**
+  - `tools/bladeview/cityscape-foundry.html` is the tool page as given.
+  - `tools/bladeview/extract-cityscape.mjs` turns it into `tools/bladeview/cityscape.js`. It drops the controls, view, loop and palette pass, turns the async layer baking into a generator for Bladeview's time-sliced bake queue, and swaps `forge()` for `forgeCity(options)`, which returns the sky and the layers (base, glow) as canvases.
+  - Re-run the extractor after changing the Foundry. It fails loudly if the page's shape moves.
+- **`tools/bladeview/cityview.js`, a `BladeView` subclass:**
+  - **Matching the view:** each open view forges a city at 320×180, supersampled 2× (a strip 720 wide). Its mood comes from the view's sky mood:
+    - Night → Violet Storm or a new Cold Rain.
+    - Dusk → Sodium Dusk, Blood Moon or Acid Haze.
+    - Dawn → Ash Dawn or Acid Haze.
+    - Its architecture is weighted from the view's facade styles.
+  - **The layers:** the Foundry's sky is wrapped twice round Bladeview's sky cylinder. Its four layers (megastructures, far, mid, street front) go on nearer cylinders: radius 482, 458, 430 and 400.
+  - **Parallax:** each layer follows the camera less than the one behind it, so nearer layers slide past farther ones as the camera dollies, drifts or cranes. The lags are 0.05, 0.14, 0.3 and 0.5, and the sky follows fully.
+  - **Haze:** the fog takes the Foundry's haze colour. A haze shell, as thick as the weather's fog, sits between the city and its lights, so the fogged near buildings stand in front of the city instead of being lighter than it.
+  - **Lights:** the lights are additive, breathe slowly, and flare with the lightning.
+  - **Memory:** only the last three cities are kept, since each is a few megabytes of canvas.
+- **Tested** headless with no errors:
+  - Every open level, in landscape and portrait.
+  - Six views in a row.
+- **Cost:**
+  - Baking a city takes about 1.5–2 s in headless Chrome. Views come in about 5 s, including the fade.
+  - Drawing costs about 0.9 ms more a frame on the software renderer.

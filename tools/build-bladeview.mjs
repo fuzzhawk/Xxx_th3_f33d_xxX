@@ -2,14 +2,17 @@
 // own, for example by dropping the standalone/bladeview folder onto Netlify. Everything is inlined:
 // the scene and three.js as one module script, and Vitriol's generators (Greebleworks for the
 // facades and skies, Mercforge for the people, Crawlerforge for the abominations) as one classic
-// script, so nothing is fetched. Needs esbuild, which the app itself does not:
-//   npm i --no-save esbuild@0.24.2 && node tools/build-bladeview.mjs
+// script, so nothing is fetched. With --city it builds the variant whose open views stand inside the
+// skylines of the Cityscape Foundry (tools/bladeview/cityview.js) into standalone/bladeview-city/.
+// Needs esbuild, which the app itself does not:
+//   npm i --no-save esbuild@0.24.2 && node tools/build-bladeview.mjs [--city]
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(ROOT, 'standalone/bladeview/index.html');
+const CITY = process.argv.includes('--city');
+const OUT = join(ROOT, CITY ? 'standalone/bladeview-city/index.html' : 'standalone/bladeview/index.html');
 const GEN = ['greebleworks', 'mercforge', 'crawlerforge'].map((n) => join(ROOT, `www/ext/vitriol/src/gen/${n}.js`));
 
 let esbuild;
@@ -33,7 +36,7 @@ const screenSize = {
 };
 
 const common = { minify: true, target: 'es2022', legalComments: 'none', logLevel: 'warning', charset: 'utf8' };
-const main = await esbuild.build({ ...common, bundle: true, write: false, entryPoints: [join(ROOT, 'tools/bladeview/main.js')], format: 'esm', plugins: [screenSize] });
+const main = await esbuild.build({ ...common, bundle: true, write: false, entryPoints: [join(ROOT, CITY ? 'tools/bladeview/main-cityscape.js' : 'tools/bladeview/main.js')], format: 'esm', plugins: [screenSize] });
 const gens = await Promise.all(GEN.map(async (f) => (await esbuild.transform(await readFile(f, 'utf8'), { ...common, loader: 'js' })).code));
 
 // nothing in an inline script may close its tag early
@@ -43,7 +46,8 @@ if (/\bimport\(/.test(mainJs.replace(/import\.meta/g, ''))) console.warn('warnin
 
 const page = await readFile(join(ROOT, 'tools/bladeview/page.html'), 'utf8');
 for (const mark of ['/*BV_MAIN*/', '/*BV_GEN*/']) if (page.split(mark).length !== 2) throw new Error(`page.html needs exactly one ${mark}`);
-const html = page.replace('/*BV_GEN*/', () => genJs).replace('/*BV_MAIN*/', () => mainJs);
+let html = page.replace('/*BV_GEN*/', () => genJs).replace('/*BV_MAIN*/', () => mainJs);
+if (CITY) html = html.replace('<title>Bladeview</title>', '<title>Bladeview · Cityscape</title>');
 await mkdir(dirname(OUT), { recursive: true });
 await writeFile(OUT, html);
 const kb = (n) => `${Math.round(n / 1024)} KB`;
