@@ -69,7 +69,31 @@
         "evening": 259
       },
       "estHours": 37.2
+    },
+    {
+      "id": "2026-W49",
+      "title": "The Feed · 2026-W49",
+      "created": "2026-12-03T23:17:04.060Z",
+      "total": 5537,
+      "counts": {
+        "game": 1040,
+        "wiki": 807,
+        "video": 937,
+        "meme": 520,
+        "product": 208,
+        "psych": 208,
+        "selfcare": 260,
+        "web": 260,
+        "news": 194,
+        "oracle": 156,
+        "power": 104,
+        "studio": 104,
+        "read": 110,
+        "morning": 364,
+        "evening": 265
+      },
+      "estHours": 35.8
     }
   ],
-  "latest": "2026-W46"
+  "latest": "2026-W49"
 }

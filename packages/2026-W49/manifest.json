@@ -1,0 +1,810 @@
+{
+  "id": "2026-W49",
+  "title": "The Feed · 2026-W49",
+  "created": "2026-12-03T23:17:04.060Z",
+  "total": 5537,
+  "counts": {
+    "game": 1040,
+    "wiki": 807,
+    "video": 937,
+    "meme": 520,
+    "product": 208,
+    "psych": 208,
+    "selfcare": 260,
+    "web": 260,
+    "news": 194,
+    "oracle": 156,
+    "power": 104,
+    "studio": 104,
+    "read": 110,
+    "morning": 364,
+    "evening": 265
+  },
+  "estHours": 35.8,
+  "categories": {
+    "game": {
+      "label": "Physics games",
+      "pct": 20
+    },
+    "wiki": {
+      "label": "Condensed Wikipedia",
+      "pct": 23
+    },
+    "video": {
+      "label": "Videos",
+      "pct": 18
+    },
+    "meme": {
+      "label": "Memes",
+      "pct": 10
+    },
+    "product": {
+      "label": "Made-up products",
+      "pct": 4
+    },
+    "psych": {
+      "label": "Psychedelic",
+      "pct": 4
+    },
+    "selfcare": {
+      "label": "Self-care",
+      "pct": 5
+    },
+    "web": {
+      "label": "From the web",
+      "pct": 5
+    },
+    "news": {
+      "label": "News",
+      "pct": 0
+    },
+    "oracle": {
+      "label": "Oracle",
+      "pct": 3
+    },
+    "power": {
+      "label": "Power scale",
+      "pct": 2
+    },
+    "studio": {
+      "label": "Studio",
+      "pct": 2
+    },
+    "read": {
+      "label": "Long reads",
+      "pct": 4
+    },
+    "morning": {
+      "label": "Morning mode",
+      "pct": 0
+    },
+    "evening": {
+      "label": "Evening mode",
+      "pct": 0
+    }
+  },
+  "topics": {
+    "wiki": {
+      "music": "Music history",
+      "literature": "Literature",
+      "science": "Science",
+      "history": "History",
+      "transgressive": "Transgressive art",
+      "mysteries": "Unsolved mysteries",
+      "occult": "Occult & religious customs",
+      "theory": "Music theory",
+      "math": "Mathematics",
+      "biology": "Biology",
+      "offbeat": "Offbeat history",
+      "humanbody": "Human biology",
+      "neuro": "Neuroplasticity",
+      "nootropics": "Nootropics",
+      "breath": "Breathwork",
+      "mystic": "Mysticism",
+      "dreams": "Dreams and sleep",
+      "scifi": "Science fiction worlds"
+    },
+    "video": {
+      "animals": "Cute animals",
+      "retrogaming": "Retro gaming",
+      "vintagescifi": "Vintage sci-fi & fantasy",
+      "music": "Music history",
+      "literature": "Literature",
+      "science": "Science",
+      "history": "History",
+      "transgressive": "Transgressive art",
+      "mysteries": "Unsolved mysteries",
+      "occult": "Occult & religious customs",
+      "miracle": "Miraculous life",
+      "wildlife": "Animals in nature",
+      "vistas": "Epic vistas",
+      "kindness": "Human kindness"
+    },
+    "quote": {
+      "uplift": "Morning quotes",
+      "introspect": "Night thoughts"
+    },
+    "game": {
+      "garden": "Garden",
+      "plinko": "Plinko",
+      "breakout": "Breakout",
+      "merge": "Merge",
+      "dash": "Dash",
+      "flappy": "Flap",
+      "tetris": "Tetris",
+      "pong": "Pong",
+      "peggle": "Peg Shot",
+      "juggle": "Juggle",
+      "platformer": "Platformer",
+      "terraform": "Terraform",
+      "racer": "Rail Raider",
+      "raycast": "Hell Maze",
+      "rocks": "Rocks",
+      "sling": "Slingshot",
+      "chess": "Chess",
+      "dice": "Yacht Dice",
+      "cards": "Joker Hands",
+      "monsters": "Monster Battle",
+      "fighter": "Street Brawl",
+      "starfox": "Sky Fox",
+      "expedition": "Expeditions",
+      "ski": "Downhill",
+      "graves": "Grave Merge",
+      "survivors": "Cave Horde",
+      "robotron": "Robo Arena",
+      "crokinole": "Crokinole",
+      "wordle": "Five Letters",
+      "bee": "Spelling Hive",
+      "wordsearch": "Word Search",
+      "wheel": "Letter Wheel",
+      "hangman": "Hangman",
+      "vocab": "Vocab Quiz",
+      "ladder": "Word Ladder",
+      "t2048": "2048",
+      "arrows": "Arrow Escape",
+      "jrpg": "Crystal Quest",
+      "hack": "Crypt Hack",
+      "outland": "Outland"
+    },
+    "web": {
+      "hn": "Hacker News",
+      "site": "Sites",
+      "comic": "Comics",
+      "reddit": "Reddit"
+    },
+    "oracle": {
+      "tarot": "Tarot",
+      "iching": "I Ching",
+      "dnd": "Adventurer",
+      "haruspicy": "Haruspicy",
+      "dice": "Dice",
+      "die": "One die",
+      "sigil": "Sigil",
+      "paradigm": "Paradigm shift",
+      "ritual": "Random ritual"
+    },
+    "studio": {
+      "prompt": "Writing prompt",
+      "blank": "Blank page",
+      "rhyme": "Rhyming dictionary",
+      "creator": "Character creator"
+    },
+    "read": {
+      "novel": "Novels",
+      "poem": "Poems",
+      "article": "Articles"
+    },
+    "news": {
+      "mideast": "Middle East / Palestine",
+      "globalsouth": "Anti-imperialist / Global South",
+      "usleft": "US left",
+      "wire": "Wire services"
+    }
+  },
+  "files": {
+    "game": "game.json",
+    "wiki": "wiki.json",
+    "video": "video.json",
+    "meme": "meme.json",
+    "product": "product.json",
+    "psych": "psych.json",
+    "selfcare": "selfcare.json",
+    "web": "web.json",
+    "news": "news.json",
+    "oracle": "oracle.json",
+    "power": "power.json",
+    "studio": "studio.json",
+    "read": "read.json",
+    "morning": "morning.json",
+    "evening": "evening.json"
+  },
+  "sprites": "sprites.json",
+  "themes": "themes.json",
+  "textures": "textures.json",
+  "backgrounds": "backgrounds.json",
+  "oracle": "tarot.json",
+  "vocab": "vocab.json",
+  "prompt": "# The Feed — package prompt\n\nThis is the living spec for each weekly package. It is editable from the app\n(Settings → Package prompt) and synced back here. Each new package is\ngenerated from this file, `tools/data/config.json`, and the newest file in\n`feedback/`.\n\n## Goals\n- Replace 3–5 hours/day of doomscrolling with a feed that is curious, weird and kind.\n- One package lasts a full week (target: 5 h/day × 7 days) with **no repeated posts**,\n  and nothing repeated from earlier packages.\n- Mostly offline. Only videos (and, optionally, images) need the network.\n- Keep AI-generated images and text to a minimum unless a category asks for it.\n- Use favorites, saves and more/less marks from `feedback/` to steer the next package.\n\n## Categories and share of the feed\n\n### Physics games — 20%\nSimple 2D physics games: bouncing objects, merging items, breaking blocks,\nside-scrolling dash mechanics and other classic casual styles. Each card runs on\nauto-pilot when it appears and becomes playable when tapped.\n\n### Condensed Wikipedia — 30%\nArticles condensed to 5 sentences or fewer. Each card shows a one-sentence hook;\ntapping it expands the summary and links to the full article. Topics:\n- **Music history**: all genres, especially underground trip-hop, punk, avant-garde,\n  electronic, hip-hop, heavy metal and transgressive experimental.\n- **Literature**: all genres, especially sci-fi, sex and erotica, Beat Generation authors,\n  esoteric and occult, experimental, offbeat non-fiction, poetry and alternative science.\n- **Science**: especially biology, sociology, psychology, technology and mathematics.\n- **History**: especially revolutionary periods, indigenous history and art history.\n- **Transgressive art**: especially queer artists and artists imprisoned or persecuted for their work.\n- **Unsolved mysteries**: especially esoteric and supernatural mysteries.\n- **Occult and religious customs**: indigenous spirituality, Gnosticism and cult activities.\n\n### YouTube videos — 20%\nMostly short videos and reels. They autoplay muted and have an unmute button. Topics:\ncute animals, retro gaming, vintage sci-fi and fantasy films and shows, plus every\nWikipedia topic above.\n\n### Memes — 10%\nHumorous images juxtaposed with snippets from the Wikipedia section, plus quotes\nfrom Robert Anton Wilson, William S. Burroughs, Tom Robbins and other offbeat writers,\nphilosophers and magicians (the roster is `quoteAuthors` in `tools/data/config.json`).\nAlso memes collected from knowyourmeme.com.\n\n### Made-up products — 5%\nWeird, absurd products that don't exist and serve surreal purposes, with 80s/90s-style\npromo graphics and absurdist product descriptions.\n\n### Psychedelic visuals — 5%\nFractals, tunnels, fading colors and other generative, math-based imagery, each with a\nshort quote from the sections above.\n\n### Self-care reminders — 5%\nPrompts to make art and music, go for walks, work out, breathe, meditate and so on.\n\n### From around the web — 5%\nCarefully picked posts and articles from Substack, Hacker News and occasionally Reddit,\nchosen to match the topics above.\n",
+  "report": {
+    "sources": {
+      "wikiquote": 2213,
+      "wikipedia": 807,
+      "videoChecks": {
+        "watch page bot check": 292,
+        "oembed ok": 1814,
+        "date from watch page": 289,
+        "status LOGIN_REQUIRED": 1,
+        "watch page ok": 29,
+        "oembed failed": 22,
+        "watch page failed": 1544,
+        "date from next": 1525
+      },
+      "contemporary": {
+        "shelf": 8,
+        "ao3Slots": 8,
+        "linked": 16
+      },
+      "erotica": {
+        "venus": 5,
+        "decameron": 3,
+        "catullus": 5,
+        "song": 5,
+        "whitman": 0,
+        "swinburne": 4,
+        "kamasutra": 0,
+        "fannyhill": 0,
+        "perfumed": 0,
+        "nights": 0,
+        "ovid": 1,
+        "sappho": 0,
+        "chatterley": 0,
+        "womeninlove": 0,
+        "teleny": 0,
+        "aphrodite": 0,
+        "lysistrata": 0,
+        "venusadonis": 0,
+        "donne": 0,
+        "baudelaire": 0,
+        "rochester": 0,
+        "decameron-tales": 6,
+        "heptameron": 0,
+        "droll": 0,
+        "lafontaine": 0,
+        "bilitis": 0
+      },
+      "eroticaBooks": {
+        "venus": "#6852 Venus in Furs",
+        "decameron": "#23700 The Decameron of Giovanni Boccaccio",
+        "catullus": "#20732 The Carmina of Caius Valerius Catullus",
+        "song": "#8022 The Bible, King James version, Book 22: Song of Solomon",
+        "whitman": "none",
+        "swinburne": "#35402 Poems & Ballads (First Series)",
+        "kamasutra": "none",
+        "fannyhill": "none",
+        "perfumed": "none",
+        "nights": "none",
+        "ovid": "#31036 The Lovers Assistant, or, New Art of Love",
+        "sappho": "none",
+        "chatterley": "none",
+        "womeninlove": "none",
+        "teleny": "none",
+        "aphrodite": "none",
+        "lysistrata": "none",
+        "venusadonis": "none",
+        "donne": "none",
+        "baudelaire": "none",
+        "rochester": "none",
+        "decameron-tales": "#23700 The Decameron of Giovanni Boccaccio",
+        "heptameron": "none",
+        "droll": "none",
+        "lafontaine": "none",
+        "bilitis": "none"
+      },
+      "youtube": 937,
+      "videoAges": {
+        "aiDropped": 37,
+        "inRange": 421,
+        "older": 0,
+        "newer": 516,
+        "undated": 0,
+        "searchDated": 776,
+        "searchInRange": 404
+      },
+      "videoDropped": [
+        {
+          "title": "I raised this baby owl and you won't believe what happened next #nature #rescue #wildlife",
+          "channel": "",
+          "why": "you won't believe"
+        },
+        {
+          "title": "Kitten Builds a Tesla Cybertruck for Daddy from Old Scraps 🤖🚗💥 #viralvideo #cat #funny…",
+          "channel": "Meow-curious",
+          "why": "#ai"
+        },
+        {
+          "title": "TOP 5 best Dogs videos finds #funny #dog #cute #animals #top5 #dogvideos #comedy",
+          "channel": "",
+          "why": "TOP 5"
+        },
+        {
+          "title": "The sneezing baby panda (2006) restored with AI #shorts",
+          "channel": "",
+          "why": "AI"
+        },
+        {
+          "title": "C64 One File Demo : State of the AI by Mahna Mahna! 28  November 2026!",
+          "channel": "1.4K",
+          "why": "AI"
+        },
+        {
+          "title": "Top 3 Glitches in Super Mario 3! 🔥",
+          "channel": "gruz",
+          "why": "Top 3"
+        },
+        {
+          "title": "POKE 56576,1 for Unlimited AI - A Commodore 64 Demo by Trident/Active",
+          "channel": "",
+          "why": "AI"
+        },
+        {
+          "title": "SPACE: 1999 - Series One Opening Titles (Remastered to 4K/60fps UHD) 👍 ✅ 🔔",
+          "channel": "SYL Ranch DARKROOM",
+          "why": "4K/60fps"
+        },
+        {
+          "title": "Lost in Space as a 1980's Dark Sci Fi Fantasy - Super Panavision 70",
+          "channel": "A.I. Film Forge",
+          "why": "A.I."
+        },
+        {
+          "title": "The Fantastic Four - 1950's Super Panavision 70 | A.I. Concept Trailer",
+          "channel": "AI Golden Age Studios",
+          "why": "A.I."
+        },
+        {
+          "title": "Aladdin 1950s super panavision 70 AI Teaser Trailer #superpanavision70",
+          "channel": "FilmForge AI",
+          "why": "AI"
+        },
+        {
+          "title": "Dreams of the Future: A Retro-Future AI Film",
+          "channel": "CinemaPlaygroundAI",
+          "why": "AI"
+        },
+        {
+          "title": "Star Wars (1950s) | Golden Age Hollywood Concept Cast AI Trailer | 1950s Classic…",
+          "channel": "GenFlix",
+          "why": "AI"
+        },
+        {
+          "title": "Logan's Run - 1950's Super Panavision 70 (Retro Trailer)",
+          "channel": "SKSenior",
+          "why": "AI image"
+        },
+        {
+          "title": "Weird Science - 1950's Super Panavision 70 #superpanavision #aifilm #ai",
+          "channel": "Beyond the ImaginAIry",
+          "why": "#aifilm"
+        },
+        {
+          "title": "He-Man:Masters Of The Universe | 1950s Super Panavision 70 (AI Concept Cast Trailer) |…",
+          "channel": "GenFlix",
+          "why": "AI"
+        },
+        {
+          "title": "Big Bad Beetle Mama🪲🤣🤣 1960s Japanese Sci-fi Movie Trailer (Funny Sora 2 AI)",
+          "channel": "",
+          "why": "AI"
+        },
+        {
+          "title": "Project Icarus | Bioshock Movie, Netflix Style Trailer - 1960s #filmnoir #ai #shorts",
+          "channel": "",
+          "why": "#ai"
+        },
+        {
+          "title": "Jurassic world trailer that takes place in 1960 ai made by me.",
+          "channel": "",
+          "why": "ai made"
+        },
+        {
+          "title": "The Sci-Fi Classic That Inspired Star Wars - Forbidden Planet (1956) #scifi #starwars #ai…",
+          "channel": "",
+          "why": "#ai"
+        },
+        {
+          "title": "A Trip to the Moon (1902) AI Reimagined",
+          "channel": "ZagoProject\n\n",
+          "why": "AI"
+        },
+        {
+          "title": "The Gathering:UFO meets Space 1999 and Captain Scarlet #shorts #ai",
+          "channel": "",
+          "why": "#ai"
+        },
+        {
+          "title": "DARK SOULS as a 1960s Film 🎬 #Shorts #darksouls #aivideo",
+          "channel": "",
+          "why": "#aivideo"
+        },
+        {
+          "title": "Tubeway Army - Are 'Friends' Electric? |Top Of The Pops| (1979) (AI Upscale, 60fps)",
+          "channel": "Marko Jelenek",
+          "why": "AI"
+        },
+        {
+          "title": "Speculative Documentary challenges AI Generative Music",
+          "channel": "",
+          "why": "AI"
+        }
+      ],
+      "hackernews": 510,
+      "sites": {
+        "Tildes ~science": 8,
+        "Tildes ~books": 8,
+        "Tildes ~music": 8,
+        "Tildes ~arts": 6,
+        "Tildes ~humanities": 6,
+        "Lobsters": 25,
+        "Kottke": 15,
+        "Atlas Obscura": 20,
+        "Slashdot": 12,
+        "MetaFilter": 13,
+        "JSTOR Daily": 10,
+        "The Public Domain Review": 15,
+        "Quanta Magazine": 5,
+        "Aeon": 15,
+        "Hackaday": 7,
+        "Nautilus": 10,
+        "Hyperallergic": 15,
+        "Open Culture": 15,
+        "Colossal": 10,
+        "The Marginalian": 12,
+        "Experimental History": 6,
+        "The Daily Grail": 10,
+        "The Quietus": 15,
+        "Everlasting Blort": 12
+      },
+      "comics": 236,
+      "comicSources": {
+        "SMBC": 15,
+        "Existential Comics": 12,
+        "The Perry Bible Fellowship": 10,
+        "Dinosaur Comics": 10,
+        "Poorly Drawn Lines": 10,
+        "Cat and Girl": 10,
+        "Oglaf": 12,
+        "Wondermark": 10,
+        "False Knees": 10,
+        "Buttersafe": 8,
+        "Achewood": 8,
+        "War and Peas": 8,
+        "Deep Dark Fears": 8,
+        "PhD Comics": 5,
+        "Math with Bad Drawings": 6,
+        "Zen Pencils": 6,
+        "Extra Fabulous Comics": 8,
+        "Oh Joy Sex Toy": 8,
+        "Moonbeard": 2,
+        "xkcd": 40,
+        "Little Nemo in Slumberland": 6,
+        "Dream of the Rarebit Fiend": 6,
+        "Krazy Kat": 6,
+        "The Upside Downs": 6,
+        "Little Sammy Sneeze": 6
+      },
+      "reddit": 0,
+      "commons": 854,
+      "knowyourmeme": 0,
+      "sprites": 33,
+      "moreSprites": "31/43",
+      "spriteGroups": {
+        "body": 7,
+        "animal": 9,
+        "music": 4,
+        "object": 11,
+        "figure": 4,
+        "clothing": 9,
+        "food": 4,
+        "creature": 2,
+        "tool": 5,
+        "tech": 8,
+        "plant": 1
+      },
+      "backgrounds": {
+        "groups": 24,
+        "images": 568,
+        "per": {
+          "storm": "24: commons 18/22 [shape 1 reject 3], commons 36/40 [small 4]",
+          "golden": "24: commons 19/38 [reject 14 shape 4 licence 1], commons 26/40 [reject 10 licence 1 small 1 shape 2], commons 30/40 [reject 5 shape 5]",
+          "fair": "24: commons 22/40 [reject 16 shape 2], commons 29/40 [shape 2 small 4 reject 5]",
+          "night": "24: commons 3/8 [shape 3 licence 1 reject 1], commons 37/40 [reject 3]",
+          "aurora": "24: commons 27/33 [shape 4 reject 2], commons 36/40 [shape 3 small 1]",
+          "mist": "24: commons 36/40 [reject 3 shape 1], commons 34/40 [small 4 shape 1 reject 1]",
+          "alpine": "24: commons 12/19 [shape 3 reject 4], commons 18/18",
+          "coast": "20: commons 27/40 [reject 13], commons 8/28 [reject 20]",
+          "forest": "23: commons 27/40 [reject 10 shape 1 licence 2], commons 4/4",
+          "desert": "24: commons 24/40 [reject 9 shape 7], commons 35/40 [shape 5]",
+          "north": "24: commons 25/40 [reject 7 licence 1 shape 6 thumb 1], commons 29/40 [reject 6 shape 4 licence 1]",
+          "autumn": "24: commons 29/40 [licence 2 reject 9], commons 38/40 [shape 2]",
+          "photochrom": "24: commons 33/40 [reject 7], commons 29/40 [reject 8 small 3], commons 33/40 [reject 4 small 3]",
+          "silver": "24: commons 37/40 [reject 3], commons 29/40 [small 9 reject 2], commons 34/40 [small 6]",
+          "hudson": "24: aic 36/36, commons 35/40 [small 4 shape 1], commons 38/40 [shape 2], met 3/12 [licence 4 shape 4 fetch 1], cma 3/3, cma 3/3",
+          "sublime": "24: commons 32/40 [small 6 reject 1 shape 1], commons 22/22, aic 4/4, cma 2/2",
+          "ukiyoe": "24: aic 44/60 [shape 11 small 4 reject 1], cma 55/60 [shape 5], cma 25/38 [shape 11 reject 2], met 11/12 [shape 1], commons 32/40 [small 8]",
+          "impressionist": "21: aic 29/32 [reject 3], commons 2/3 [reject 1], cma 8/12 [reject 4], cma 1/1, met 0/12 [licence 12]",
+          "dutch": "24: aic 8/8, commons 27/40 [small 11 reject 2], commons 6/6, cma 6/6",
+          "visionary": "24: commons 36/40 [small 4], commons 34/40 [small 5 shape 1], commons 30/40 [small 9 shape 1], commons 21/28 [small 5 reject 1 shape 1], aic 6/7 [shape 1]",
+          "nocturne": "24: commons 26/40 [small 10 thumb 1 shape 3], commons 19/22 [shape 3], aic 23/26 [reject 1 shape 2], commons 24/29 [shape 2 small 3]",
+          "russian": "24: commons 25/40 [reject 4 small 11], commons 28/40 [small 9 reject 2 shape 1], commons 24/40 [small 15 shape 1], commons 37/40 [small 3]",
+          "cloudstudy": "24: commons 11/11, commons 34/40 [shape 1 reject 1 small 4], aic 57/60 [shape 2 reject 1], cma 45/60 [shape 15]",
+          "marine": "24: commons 28/40 [reject 3 small 8 shape 1], aic 12/13 [reject 1], cma 4/4, met 9/12 [shape 3]"
+        },
+        "turnedDown": [
+          {
+            "g": "storm",
+            "no": "shape",
+            "t": "Anvil shaped cumulus panorama edit",
+            "u": "a.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "mime": "image/jpeg",
+            "w": 2500,
+            "h": 1015,
+            "lic": "GFDL 1.2",
+            "keys": "size,width,height,thumburl,thumbwidth,thumbheight,responsiveUrls,thumbattribs,url,descriptionurl,descriptionshorturl,ext"
+          },
+          {
+            "g": "golden",
+            "no": "reject",
+            "t": "Dülmen, Feldweg -- 2014 -- 6696",
+            "u": "a.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "mime": "image/jpeg",
+            "w": 3453,
+            "h": 5179,
+            "lic": "CC BY-SA 4.0",
+            "keys": "size,width,height,thumburl,thumbwidth,thumbheight,responsiveUrls,thumbattribs,url,descriptionurl,descriptionshorturl,ext"
+          },
+          {
+            "g": "fair",
+            "no": "reject",
+            "t": "Paris, Notre Dame -- 2014 -- 1508",
+            "u": "a.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "mime": "image/jpeg",
+            "w": 4769,
+            "h": 3636,
+            "lic": "CC BY-SA 4.0",
+            "keys": "size,width,height,thumburl,thumbwidth,thumbheight,responsiveUrls,thumbattribs,url,descriptionurl,descriptionshorturl,ext"
+          },
+          {
+            "g": "aurora",
+            "no": "shape",
+            "t": "Aurora borealis above Storfjorden and the Lyngen Alps in moo",
+            "u": "a.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "mime": "image/jpeg",
+            "w": 5580,
+            "h": 1535,
+            "lic": "CC BY-SA 3.0",
+            "keys": "size,width,height,thumburl,thumbwidth,thumbheight,responsiveUrls,thumbattribs,url,descriptionurl,descriptionshorturl,ext"
+          },
+          {
+            "g": "night",
+            "no": "shape",
+            "t": "VallesMarinerisHuge",
+            "u": "a.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "mime": "image/jpeg",
+            "w": 9002,
+            "h": 3196,
+            "lic": "",
+            "keys": "size,width,height,thumburl,thumbwidth,thumbheight,responsiveUrls,thumbattribs,url,descriptionurl,descriptionshorturl,ext"
+          },
+          {
+            "g": "mist",
+            "no": "reject",
+            "t": "Dülmen, Umland, Sonnenaufgang -- 2012 -- 8766",
+            "u": "a.org&utm_campaign=imageinfo&utm_content=thumbnail",
+            "mime": "image/jpeg",
+            "w": 3119,
+            "h": 4463,
+            "lic": "CC BY-SA 4.0",
+            "keys": "size,width,height,thumburl,thumbwidth,thumbheight,responsiveUrls,thumbattribs,url,descriptionurl,descriptionshorturl,ext"
+          }
+        ]
+      },
+      "themes": 64,
+      "textures": 40,
+      "news": {
+        "Mondoweiss": 10,
+        "The Electronic Intifada": 3,
+        "The Cradle": 14,
+        "Al Jazeera English": 20,
+        "Drop Site News": 20,
+        "+972 Magazine": 17,
+        "Middle East Eye": 20,
+        "Tricontinental": 2,
+        "Democracy Now!": 20,
+        "Common Dreams": 20,
+        "Reuters": 20,
+        "AP": 19,
+        "Declassified UK": 8,
+        "Geopolitical Economy Report": 1
+      },
+      "tarotCards": 78,
+      "tarotImages": 144,
+      "power": 192,
+      "vocab": 275,
+      "strips": 104,
+      "memesBuilt": 520,
+      "reads": {
+        "novels": 35,
+        "poems": 0,
+        "articles": 30,
+        "books": 50,
+        "erotica": 29,
+        "tales": 6,
+        "contemporary": 16
+      },
+      "morningWiki": 74,
+      "morningVideos": {
+        "count": 140,
+        "ages": {
+          "aiDropped": 13,
+          "inRange": 140,
+          "older": 0,
+          "newer": 0,
+          "undated": 0,
+          "searchDated": 747,
+          "searchInRange": 402
+        },
+        "dropped": 13
+      },
+      "morningQuotes": 1119,
+      "morning": {
+        "wiki": 74,
+        "video": 140,
+        "quote": 150,
+        "poem": 0
+      },
+      "eveningWiki": 115,
+      "eveningQuotes": 1153,
+      "evening": {
+        "wiki": 115,
+        "video": 0,
+        "quote": 150,
+        "poem": 0
+      }
+    },
+    "warnings": [
+      "gutendex failed for 14 novel topics, used known books instead: occult (This operation was aborted), ghost stories (HTTP 503), horror tales (HTTP 403)",
+      "gutenberg.org unavailable (HTTP 503 (down, retry after 360 min)): texts come from its mirrors for the rest of the build",
+      "gutenberg mirror https://aleph.gutenberg.org: fetch failed",
+      "gutenberg mirror https://aleph.gutenberg.org: fetch failed",
+      "gutenberg mirror https://aleph.gutenberg.org: fetch failed",
+      "gutenberg #14522: \"\" is not Canterville Ghost",
+      "gutenberg #8492: \"\" is not King in Yellow",
+      "gutenberg #829: \"\" is not Gulliver",
+      "gutenberg #12: \"\" is not Looking-Glass",
+      "gutenberg #4363: \"\" is not Beyond Good and Evil",
+      "gutenberg #2130: \"\" is not Utopia",
+      "gutenberg #209: \"\" is not Turn of the Screw",
+      "gutenberg #972: \"\" is not Devil's Dictionary",
+      "gutenberg #14209: \"\" is not Kybalion",
+      "gutenberg #1329: \"\" is not Voyage to Arcturus",
+      "gutenberg #159: \"\" is not Doctor Moreau",
+      "gutenberg #174: \"\" is not Dorian Gray",
+      "gutenberg #43: \"\" is not Jekyll",
+      "gutenberg #5200: \"\" is not Metamorphosis",
+      "gutenberg #601: \"\" is not The Monk",
+      "gutenberg #696: \"\" is not Castle of Otranto",
+      "gutenberg #55: \"\" is not Wizard of Oz",
+      "gutenberg #155: \"\" is not Moonstone",
+      "gutenberg #1727: \"\" is not Odyssey",
+      "gutenberg #10007: \"\" is not Carmilla",
+      "gutenberg #205: \"\" is not Walden",
+      "gutenberg #6130: \"\" is not Iliad",
+      "gutenberg #160: \"\" is not Awakening",
+      "poetrydb: HTTP 503",
+      "erotica whitman: #1322 is \"\", not this work",
+      "erotica whitman: gutendex: gutendex unavailable (refused earlier)",
+      "erotica whitman: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica swinburne: \"Sapphics\" not found in #35402",
+      "erotica kamasutra: #27827 is \"\", not this work",
+      "erotica kamasutra: gutendex: gutendex unavailable (refused earlier)",
+      "erotica kamasutra: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica fannyhill: #25305 is \"\", not this work",
+      "erotica fannyhill: gutendex: gutendex unavailable (refused earlier)",
+      "erotica fannyhill: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica perfumed: gutendex: gutendex unavailable (refused earlier)",
+      "erotica perfumed: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica nights: #51252 is \"\", not this work",
+      "erotica nights: gutendex: gutendex unavailable (refused earlier)",
+      "erotica nights: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica sappho: #42166 is \"\", not this work",
+      "erotica sappho: gutendex: gutendex unavailable (refused earlier)",
+      "erotica sappho: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica chatterley: #73144 is \"\", not this work",
+      "erotica chatterley: gutendex: gutendex unavailable (refused earlier)",
+      "erotica chatterley: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica womeninlove: #4240 is \"\", not this work",
+      "erotica womeninlove: gutendex: gutendex unavailable (refused earlier)",
+      "erotica womeninlove: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica teleny: gutendex: gutendex unavailable (refused earlier)",
+      "erotica teleny: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica aphrodite: gutendex: gutendex unavailable (refused earlier)",
+      "erotica aphrodite: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica lysistrata: no excerpt in #7700 passed the content filters",
+      "erotica lysistrata: gutendex: gutendex unavailable (refused earlier)",
+      "erotica lysistrata: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica venusadonis: #1045 is \"\", not this work",
+      "erotica venusadonis: gutendex: gutendex unavailable (refused earlier)",
+      "erotica venusadonis: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica donne: gutendex: gutendex unavailable (refused earlier)",
+      "erotica donne: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica baudelaire: gutendex: gutendex unavailable (refused earlier)",
+      "erotica baudelaire: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica rochester: gutendex: gutendex unavailable (refused earlier)",
+      "erotica rochester: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica heptameron: gutendex: gutendex unavailable (refused earlier)",
+      "erotica heptameron: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica droll: gutendex: gutendex unavailable (refused earlier)",
+      "erotica droll: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica lafontaine: gutendex: gutendex unavailable (refused earlier)",
+      "erotica lafontaine: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "erotica bilitis: #76646 is \"\", not this work",
+      "erotica bilitis: gutendex: gutendex unavailable (refused earlier)",
+      "erotica bilitis: gutenberg catalog: HTTP 503 (down, retry after 360 min)",
+      "feed Bandcamp Daily: https://daily.bandcamp.com/feed: no items; no feed found on the home page",
+      "feed Mr. Lovenstein: https://www.mrlovenstein.com/rss.xml: no items; no feed found on the home page",
+      "reddit: 12/12 subreddits unreachable, e.g. occult (HTTP 404), HighStrangeness (HTTP 429), AskHistorians (HTTP 429)",
+      "knowyourmeme https://knowyourmeme.com/memes/trending: HTTP 404",
+      "feed MR Online: https://mronline.org/feed: no items; no feed found on the home page",
+      "vocab rhadamanthine: HTTP 404",
+      "youtube vistas: 1/20 searches failed",
+      "poetrydb lines/moon: HTTP 503",
+      "poetrydb lines/dreams: HTTP 503",
+      "poetrydb lines/stars: HTTP 503",
+      "poetrydb lines/silence: HTTP 503",
+      "poetrydb lines/twilight: HTTP 503",
+      "poetrydb lines/the sea: HTTP 503",
+      "poetrydb lines/shadow: HTTP 503",
+      "category read is short: 110/208"
+    ],
+    "memeStyles": {
+      "quotecard": 26,
+      "starter": 22,
+      "labels": 27,
+      "align": 22,
+      "demotivator": 23,
+      "caption": 61,
+      "twopanel": 29,
+      "impact": 41,
+      "triptych": 19,
+      "graph": 19,
+      "flow": 22,
+      "post": 30,
+      "chyron": 30,
+      "pov": 23,
+      "wanted": 19,
+      "versus": 12,
+      "venn": 20,
+      "placard": 24,
+      "brain": 20,
+      "isthis": 9,
+      "nobody": 22
+    },
+    "wanted": {
+      "game": 1040,
+      "wiki": 1196,
+      "video": 936,
+      "meme": 520,
+      "product": 208,
+      "psych": 208,
+      "selfcare": 260,
+      "web": 260,
+      "news": 0,
+      "oracle": 156,
+      "power": 104,
+      "studio": 104,
+      "read": 208,
+      "morning": 0,
+      "evening": 0
+    }
+  }
+}
