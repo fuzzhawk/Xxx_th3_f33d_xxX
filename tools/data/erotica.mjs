@@ -116,8 +116,9 @@ export const eroticaWorks = [
     auto: { count: 2, span: [0.88, 1], prose: true } }
 ];
 
-// Always applied, even to hand-picked passages: minors, incest, non-consent, animals.
-export const eroticaHardBan = /\b(?:bestial\w*|zoophil\w*|incest\w*|rap(?:e|ed|es|ing)|ravish\w*|violat(?:e|ed|ion)|defil\w*|deflower\w*|against (?:her|his|my|their|your) will|by force|forcibl\w*|unwilling\w*|overpower\w*|helpless\w*|unconscious|drugged|child|children|childhood|infants?|school-?girls?|school-?boys?|puberty|pubescent|nubile|under-?age|striplings?|lads?|lass(?:es)?|little (?:girls?|boys?)|young (?:girls?|boys?)|tender (?:age|years)|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth)\b/i;
+// Always applied, even to hand-picked passages: minors, incest, non-consent, animals. It lives in
+// www/js/erotica-filter.js, shared with the app, which applies the same lines to AO3 on the phone.
+export { eroticaHardBan } from '../../www/js/erotica-filter.js';
 // Also applied to random (auto) excerpts: anything that could hint at youth, family,
 // coercion, captivity, sleep or pain is skipped.
 export const eroticaSoftBan = /\b(?:girls?|boys?|maids?|maiden\w*|virgin\w*|innocen\w*|youths?|young\w*|daughters?|sisters?|brothers?|mothers?|fathers?|sons?|aunts?|uncles?|nieces?|nephews?|cousins?|step\w+|nuns?|novices?|slaves?|slavery|captives?|prisoners?|asleep|sleep\w*|slumber\w*|drunk\w*|intoxicat\w*|tears?|weep\w*|wept|cr(?:y|ied|ies|ying)|scream\w*|shriek\w*|pain\w*|hurt\w*|blood\w*|bleed\w*|wound\w*|whip\w*|lash\w*|rods?|birch\w*|flog\w*|scourg\w*|beat\w*|struck|strik\w*|bound|bind\w*|tied|chain\w*|ropes?|seiz\w*|snatch\w*|terror\w*|afraid|fear\w*|trembl\w*|shame\w*|disgrace\w*|beasts?|animals?|dogs?|horses?|eunuchs?|corpses?|dead|death|kill\w*|murder\w*|struggl\w*|resist\w*|refus\w*|protest\w*|striv\w*|strove|yield\w*|reluct\w*|den(?:y|ied|ies)|chaste|chastity|coy|modest\w*|flee|fled|pursu\w*|chas(?:e|ed|es|ing)|caught|sabines?)\b/i;

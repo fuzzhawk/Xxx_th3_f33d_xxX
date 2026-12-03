@@ -11,6 +11,7 @@ import { notice } from './cards.js';
 import { initFavs, render as renderFavs } from './favsview.js';
 import { initSettings, render as renderSettings } from './settingsview.js';
 import { initModes, onMode } from './modes.js';
+import { refreshAO3 } from './ao3.js';
 
 let pkg = null;
 const feed = new Feed($('#view-feed'), $('#feed'), $('#feed-spacer'), $('#feed-sentinel'), $('#stories'));
@@ -103,6 +104,7 @@ async function boot() {
     useArt(pkg);
     feed.load(pkg);
     bootDone();
+    refreshAO3(); // the stories for this package's AO3 slots (native app, online, twice a day at most)
   } catch (err) {
     bootDone();
     console.error(err);
@@ -137,5 +139,6 @@ async function boot() {
 addEventListener('pagehide', flushSeen);
 // web version: offline support (the Android app serves files itself)
 if ('serviceWorker' in navigator && !window.Capacitor?.isNativePlatform?.() && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-document.addEventListener('visibilitychange', () => { if (document.hidden) flushSeen(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) flushSeen(); else refreshAO3(); });
+addEventListener('online', () => refreshAO3());
 boot();

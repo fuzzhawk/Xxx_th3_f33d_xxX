@@ -2,14 +2,34 @@
 // buffer that is scaled up (soft edges suit the style and keep phones cool).
 import { mulberry32 } from './util.js';
 
+// Twenty palettes, each a loop the colour tables blend round. A post's palette comes from its seed
+// (or `post.palette`, an index, if the package names one). The trail effects fade toward a deep
+// shade of the palette itself, and most posts cycle their colours slowly through the table.
 const PALS = [
-  [[255, 122, 26], [201, 149, 43], [125, 138, 74], [181, 83, 47], [216, 195, 165]],
-  [[255, 90, 40], [255, 190, 90], [80, 40, 90], [20, 120, 130], [250, 230, 200]],
-  [[230, 57, 70], [241, 250, 238], [168, 218, 220], [69, 123, 157], [29, 53, 87]],
-  [[255, 0, 110], [251, 86, 7], [255, 190, 11], [131, 56, 236], [58, 134, 255]],
-  [[38, 70, 83], [42, 157, 143], [233, 196, 106], [244, 162, 97], [231, 111, 81]],
-  [[60, 9, 108], [123, 44, 191], [224, 170, 255], [255, 158, 0], [255, 84, 0]]
+  [[255, 32, 196], [57, 255, 20], [138, 43, 226], [0, 240, 255], [255, 245, 60]], // blacklight
+  [[255, 64, 0], [255, 0, 144], [255, 214, 0], [0, 170, 90], [64, 0, 128]], // ballroom poster
+  [[2, 8, 40], [0, 90, 160], [0, 255, 210], [140, 255, 250], [30, 20, 110]], // bioluminescence
+  [[0, 70, 80], [0, 150, 140], [40, 90, 200], [180, 220, 40], [240, 200, 60]], // peacock
+  [[255, 120, 200], [120, 220, 255], [255, 255, 140], [190, 140, 255], [140, 255, 190]], // candy acid
+  [[20, 0, 30], [120, 0, 60], [255, 40, 60], [255, 170, 40], [255, 250, 210]], // infrared
+  [[10, 20, 60], [30, 200, 140], [140, 255, 120], [120, 60, 220], [230, 120, 255]], // aurora
+  [[20, 30, 10], [110, 200, 0], [220, 255, 40], [255, 120, 0], [60, 0, 80]], // toxic bloom
+  [[255, 113, 206], [1, 205, 254], [5, 255, 161], [185, 103, 255], [255, 251, 150]], // vapour
+  [[60, 40, 120], [180, 140, 255], [255, 190, 220], [150, 240, 230], [255, 245, 200]], // opal
+  [[10, 10, 30], [200, 30, 80], [255, 140, 30], [40, 200, 200], [240, 240, 255]], // magma and ice
+  [[20, 40, 20], [60, 160, 60], [200, 230, 60], [140, 60, 180], [255, 150, 220]], // mushroom forest
+  [[10, 20, 90], [40, 70, 200], [120, 170, 255], [255, 200, 60], [255, 240, 180]], // ultramarine and gold
+  [[20, 0, 60], [255, 0, 120], [0, 255, 255], [255, 255, 255], [90, 0, 255]], // cyberdelic
+  [[255, 40, 40], [255, 200, 0], [40, 220, 80], [0, 150, 255], [170, 60, 255]], // prism
+  [[255, 90, 0], [255, 180, 120], [120, 40, 140], [40, 10, 60], [255, 60, 120]], // tangerine dream
+  [[0, 30, 60], [0, 170, 255], [200, 255, 255], [255, 0, 170], [120, 0, 200]], // glacier rave
+  [[0, 120, 90], [0, 200, 140], [255, 140, 0], [255, 60, 40], [255, 230, 150]], // mandarin and jade
+  [[40, 0, 20], [180, 0, 90], [255, 80, 160], [255, 200, 230], [90, 200, 255]], // orchid
+  [[255, 230, 0], [0, 0, 0], [255, 0, 80], [0, 220, 255], [255, 255, 255]] // op art
 ];
+const lum = (c) => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+// the palette's darkest colour, deepened: what the trails fade toward
+const deep = (pal) => pal.reduce((a, c) => (lum(c) < lum(a) ? c : a)).map((v) => Math.round(v * 0.16 + 5));
 function paletteLUT(pal, n = 256) {
   const lut = new Uint8ClampedArray(n * 3);
   for (let i = 0; i < n; i++) {
@@ -23,7 +43,10 @@ function paletteLUT(pal, n = 256) {
 export class Psych {
   constructor(canvas, post, { reduceMotion } = {}) {
     this.canvas = canvas; this.post = post; this.rng = mulberry32(post.seed || 7);
-    this.algo = typeof this[post.sub] === 'function' && post.sub !== 'frame' ? post.sub : 'plasma'; this.pal = PALS[(post.seed >>> 2) % PALS.length];
+    this.algo = typeof this[post.sub] === 'function' && post.sub !== 'frame' ? post.sub : 'plasma'; this.pal = PALS[(Number.isInteger(post.palette) ? post.palette : (post.seed >>> 2)) % PALS.length];
+    this.bg = deep(this.pal); this.bgCss = `rgb(${this.bg.join(',')})`;
+    // colour cycling: still on a quarter of the posts, slow to brisk on the rest (from the seed, so the rng's draws stay as they were)
+    this.cycRate = [0, 5, 10, 18][((post.seed || 7) >>> 7) & 3]; this.cyc = 0;
     this.lut = paletteLUT(this.pal);
     this.speed = reduceMotion ? 0.25 : 1;
     this.t = this.rng() * 100;
@@ -45,7 +68,7 @@ export class Psych {
       this.canvas.width = Math.round(cw * dpr); this.canvas.height = Math.round(ch * dpr);
       this.ctx = this.canvas.getContext('2d');
       this.w = this.canvas.width; this.h = this.canvas.height;
-      this.ctx.fillStyle = '#0c0a09'; this.ctx.fillRect(0, 0, this.w, this.h);
+      this.ctx.fillStyle = this.bgCss; this.ctx.fillRect(0, 0, this.w, this.h);
       this.initVector();
     }
   }
@@ -65,10 +88,11 @@ export class Psych {
   }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   frame(dt) {
+    this.cyc = (this.t * this.cycRate) | 0;
     if (this.pixel) { this[this.algo](); this.ctx.putImageData(this.img, 0, 0); }
     else this[this.algo](dt);
   }
-  put(i, v) { const d = this.img.data, k = ((v & 255) >>> 0) * 3; d[i] = this.lut[k]; d[i + 1] = this.lut[k + 1]; d[i + 2] = this.lut[k + 2]; d[i + 3] = 255; }
+  put(i, v) { const d = this.img.data, k = (((v + this.cyc) & 255) >>> 0) * 3; d[i] = this.lut[k]; d[i + 1] = this.lut[k + 1]; d[i + 2] = this.lut[k + 2]; d[i + 3] = 255; }
 
   // ------------------------------------------------ pixel effects
   julia() {
@@ -145,7 +169,7 @@ export class Psych {
     this[this.algo + 'Init']?.();
   }
   rgb(i, a = 1) { const c = this.pal[((i % this.pal.length) + this.pal.length) % this.pal.length]; return `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`; }
-  fade(a) { const c = this.ctx; c.fillStyle = `rgba(12,10,9,${a})`; c.fillRect(0, 0, this.w, this.h); }
+  fade(a) { const c = this.ctx, b = this.bg; c.fillStyle = `rgba(${b[0]},${b[1]},${b[2]},${a})`; c.fillRect(0, 0, this.w, this.h); }
   flow(dt) {
     const c = this.ctx, s = 0.0035, t = this.t * 0.15;
     this.fade(0.04);
@@ -188,7 +212,7 @@ export class Psych {
   }
   moire() {
     const c = this.ctx, t = this.t;
-    c.fillStyle = '#0c0a09'; c.fillRect(0, 0, this.w, this.h);
+    c.fillStyle = this.bgCss; c.fillRect(0, 0, this.w, this.h);
     c.globalCompositeOperation = 'lighter';
     const centers = [[0.5 + 0.25 * Math.sin(t * 0.4), 0.45 + 0.2 * Math.cos(t * 0.3)], [0.5 + 0.25 * Math.cos(t * 0.35), 0.55 + 0.2 * Math.sin(t * 0.45)]];
     c.lineWidth = 3 * (this.w / 400);
@@ -261,7 +285,7 @@ export class Psych {
       if (c) {
         const sh = (y && !g[i - bw] ? 1.12 : 0.9) * (0.92 + 0.08 * ((x * 7 + y * 13) & 3) / 3);
         d[o] = lut[c * 3] * sh; d[o + 1] = lut[c * 3 + 1] * sh; d[o + 2] = lut[c * 3 + 2] * sh;
-      } else if (wall[i]) { d[o] = 92; d[o + 1] = 84; d[o + 2] = 92; } else { const k = y / bh; d[o] = 14 + 10 * k; d[o + 1] = 11 + 6 * k; d[o + 2] = 12 + 12 * k; }
+      } else if (wall[i]) { d[o] = 92; d[o + 1] = 84; d[o + 2] = 92; } else { const k = y / bh, b = this.bg; d[o] = b[0] + 10 * k; d[o + 1] = b[1] + 6 * k; d[o + 2] = b[2] + 12 * k; }
       d[o + 3] = 255;
     }
   }
@@ -340,10 +364,10 @@ export class Psych {
       }
       this.A = A; this.B = B; this.A2 = A2; this.B2 = B2;
     }
-    const d = this.img.data, lut = this.lut, B = this.B, shift = this.t * 8;
+    const d = this.img.data, lut = this.lut, B = this.B, shift = this.t * 8 + this.cyc, bg = this.bg;
     for (let i = 0, o = 0; i < B.length; i++, o += 4) {
       const b = B[i], v = Math.min(1, b * 3.4), k = ((b * 520 + shift) & 255) * 3, m = 0.12 + 0.88 * v;
-      d[o] = lut[k] * m + 12; d[o + 1] = lut[k + 1] * m + 10; d[o + 2] = lut[k + 2] * m + 9; d[o + 3] = 255;
+      d[o] = lut[k] * m + bg[0]; d[o + 1] = lut[k + 1] * m + bg[1]; d[o + 2] = lut[k + 2] * m + bg[2]; d[o + 3] = 255;
     }
   }
 
@@ -392,7 +416,7 @@ export class Psych {
       this.ob.push({ x: mid[0] + Math.cos(a) * r, y: mid[1] + Math.sin(a) * r, vx: -Math.sin(a) * v * dir, vy: Math.cos(a) * v * dir, m: 0.0005 + R() * 0.002, c: k + 2 });
     }
     this.GM = GM; this.age = 0;
-    this.ctx.fillStyle = '#0c0a09'; this.ctx.fillRect(0, 0, this.w, this.h);
+    this.ctx.fillStyle = this.bgCss; this.ctx.fillRect(0, 0, this.w, this.h);
   }
   orbits(dt) {
     const c = this.ctx, B = this.ob, s = this.sc, GM = this.GM, [W, H] = this.WH;
@@ -428,7 +452,7 @@ export class Psych {
   }
   pendulum(dt) {
     const c = this.ctx, g = this.gl, ox = this.w / 2, oy = this.h * 0.4, L = Math.min(this.w * 0.2, this.h * 0.2), sc = this.w / 400;
-    c.fillStyle = '#0c0a09'; c.fillRect(0, 0, this.w, this.h);
+    c.fillStyle = this.bgCss; c.fillRect(0, 0, this.w, this.h);
     const sub = Math.max(1, Math.ceil(dt / 0.004)), h = dt / sub * 1.6;
     c.globalCompositeOperation = 'lighter'; c.lineCap = 'round';
     this.pn.forEach((p, k) => {
@@ -456,7 +480,7 @@ export class Psych {
     const R = this.rng, n = 3 + Math.floor(R() * 2);
     this.poles = Array.from({ length: n }, (_, k) => ({ q: k === 0 ? 1 : k === 1 ? -1 : R() < 0.5 ? 1 : -1, r: 0.14 + R() * 0.18, a: R() * 6.283, w: (0.15 + R() * 0.25) * (R() < 0.5 ? -1 : 1), e: 0.8 + R() * 0.4, c: k, x: 0, y: 0 }));
     this.mp = Array.from({ length: 480 }, () => ({ x: -1, y: -1, age: 99, c: 0 }));
-    this.ctx.fillStyle = '#0c0a09'; this.ctx.fillRect(0, 0, this.w, this.h);
+    this.ctx.fillStyle = this.bgCss; this.ctx.fillRect(0, 0, this.w, this.h);
   }
   magnet(dt) {
     const c = this.ctx, s = this.w / 400, t = this.t, P = this.poles, R = this.rng, W = this.w, H = this.h;
@@ -503,7 +527,7 @@ export class Psych {
         if (a.pin) { a.x = a.x0; a.y = a.y0; }
       }
     }
-    const g = c.createLinearGradient(0, 0, 0, this.h); g.addColorStop(0, '#16111a'); g.addColorStop(1, '#0c0a09');
+    const g = c.createLinearGradient(0, 0, 0, this.h); const b = this.bg; g.addColorStop(0, `rgb(${b[0] + 10},${b[1] + 7},${b[2] + 16})`); g.addColorStop(1, this.bgCss);
     c.fillStyle = g; c.fillRect(0, 0, this.w, this.h);
     c.lineWidth = 0.7 * s; c.lineJoin = 'round';
     for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {

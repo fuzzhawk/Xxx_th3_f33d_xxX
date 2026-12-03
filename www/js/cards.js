@@ -19,6 +19,7 @@ import { powerBody } from './power.js';
 import { writingBody, creatorMedia } from './studio.js';
 import { rhymeBody } from './rhymes.js';
 import { readBody } from './reads.js';
+import { ao3For } from './ao3.js';
 import { mindView, quoteView, MIND_HANDLE } from './mindful.js';
 import { pitView } from './authorpit.js';
 import { bladeCard } from './bladeview.js';
@@ -507,9 +508,11 @@ function studio(p, ctx) {
   return post('studio', p, ctx, { body: w.body, ext: w.send });
 }
 function read(p, ctx) {
-  const body = readBody(p);
-  const card = post('read', p, ctx, { body, ext: p.url });
-  return card;
+  // an AO3 slot shows the story the phone fetched for it, or else its own shelf book
+  const w = p.ao3slot ? ao3For(p) : null;
+  const q = w ? { ...p, ...w, id: p.id, shelf: false, ao3slot: false } : p;
+  const body = readBody(q);
+  return post('read', q, ctx, { body, ext: q.url });
 }
 
 // ------------------------------------------------ morning and evening cards

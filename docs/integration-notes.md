@@ -190,7 +190,7 @@ Running list of wiring the lead must do before the final push.
   - Auto excerpts keep the most sensual candidates. Works marked `light` use a ban that still excludes youth, family, captivity, violence and animals but allows feelings.
   - Tales must pass the hard ban plus a tale ban (no girls, maids, virgins, lads or daughters anywhere in the tale).
   - The hard ban now also covers animals.
-  - **Contemporary:** explicit, complete, English Original Work stories on Archive of Our Own marked "No Archive Warnings Apply" and clear of `ao3Ban` (minors, school and college, family, force and coercion, animals).
+  - **Contemporary** (replaced on 2026-12-03 by the shelf and AO3 slots, see the last section): explicit, complete, English Original Work stories on Archive of Our Own marked "No Archive Warnings Apply" and clear of `ao3Ban` (minors, school and college, family, force and coercion, animals).
     - Only AO3's own listing is used (title, author, the author's summary, tags, length and kudos), with a link to read the story there. The repo is public, so modern copyrighted stories are never copied into packages.
   - Shares: `reads.erotica` 44 and `reads.contemporary` 16.
 - **Oracle:** the chicken augury is removed (builder subs, client, data). Old packages' augury posts render as dice.
@@ -1108,3 +1108,48 @@ The first version swapped cells between two prepared pictures. Now nothing is pa
 - **Cost:**
   - Baking a city takes about 1.5–2 s in headless Chrome. Views come in about 5 s, including the fade.
   - Drawing costs about 0.9 ms more a frame on the software renderer.
+
+## Package refresh: new quotes, new colours, contemporary erotica that arrives (2026-12-03)
+- **Quotes:** a new day roster in `config.quoteAuthors`: 80 authors, none of them from the old list or the morning and evening lists.
+  - **Kept:** the four the spec names (Robert Anton Wilson, Burroughs, Robbins, *Principia Discordia*).
+  - **Writers (32):** Pynchon, Atwood, Henry Miller, Bukowski, Joyce, Pratchett, Kesey, García Márquez, Bulgakov, Delany, Iain Banks, Miéville, Jemisin, Sontag, Audre Lorde, Baldwin, Plath, Bataille, Cocteau, Byron, Djuna Barnes, Ligotti and others.
+  - **Philosophers (27):** Heraclitus, Epicurus, Seneca, Epictetus, Montaigne, Spinoza, Voltaire, Schopenhauer, Sartre, de Beauvoir, Arendt, Foucault, Baudrillard, Debord, Benjamin, Žižek, Russell, Krishnamurti, Emma Goldman, Stirner, Byung-Chul Han, Freire, Giordano Bruno and others.
+  - **Magicians (17):** stage magicians (Houdini, Penn Jillette, Derren Brown) and occultists (Lévi, Paracelsus, Agrippa, Pico della Mirandola, Hermes Trismegistus, Dion Fortune, Gurdjieff, Ouspensky, Manly P. Hall, Castaneda, Starhawk, Peter J. Carroll, Alan Moore, Grant Morrison).
+  - **Chosen by a check:** every candidate's Wikiquote page was run through the builder's parser, and only authors with enough short English lines were kept. Teller, Ricky Jay, Robert-Houdin, Austin Osman Spare, Perec, Vian and Anna Kavan have no page. The last magicians could not be checked from the session (Wikimedia rate limits); a missing page only costs a warning.
+  - **Rested, not deleted:** the old list is in `quoteAuthorsRested`.
+  - **Per-author cap:** at most `quotesPerAuthor` (40) per author, shorter ones first, so the biggest pages (Russell, Seneca, Sartre) don't drown the rest.
+  - **Retries:** Wikimedia's rate-limit reply (plain text, HTTP 200) is now retried with backoff instead of losing the author.
+- **Parser fixes (`parseWikiquote`):** these leaked into earlier packages.
+  - The contents list is skipped.
+  - Translated authors keep the English bullet under the original.
+  - Dropped: untranslated French, Latin, German or Spanish lines; source and citation lines ("p. 16", "quoted in", publisher and year); lists of titles.
+  - Stripped: "Translation:" prefixes, "(Hays translation)" and "(p. 135)" tails, and the stray space before punctuation that links left behind.
+- **Psychedelic visuals (`www/js/psych.js`):** a new bank of 20 palettes.
+  - blacklight, ballroom poster, bioluminescence, peacock, candy acid, infrared, aurora
+  - toxic bloom, vapour, opal, magma and ice, mushroom forest, ultramarine and gold, cyberdelic
+  - prism, tangerine dream, glacier rave, mandarin and jade, orchid, op art
+  - Each visual's background is its palette's darkest colour, deepened (no more flat black).
+  - Pixel algorithms cycle their palette at one of four rates picked by the seed (still, slow, medium, fast).
+- **Contemporary erotica:**
+  - **The old way didn't work:** AO3 refuses servers (HTTP 418 from CI, a "bot servers" 429 elsewhere), so W46 had none. The package no longer fetches AO3, and AO3's bot checks are not worked around.
+  - **The shelf** (`tools/data/erotica-shelf.mjs`): 42 published works of contemporary erotica (novels, memoirs, essays, guides, anthologies).
+    - Each has a short description in our own words and a link to its Wikipedia article (found by search, or a search link). Never the book's text.
+    - The descriptions pass both bans.
+    - `history.shelf` keeps books from repeating until every one has been shown.
+  - **AO3 slots:** half of `reads.contemporary` (16) are read posts marked `ao3slot`, each carrying a shelf book of its own.
+    - In the Android app, `www/js/ao3.js` fetches two pages of AO3's public listing of explicit, complete English Original Work, through the phone's own HTTP (`CapacitorHttp`, with the WebView's user agent).
+    - It fetches at most every 12 hours (never twice in half an hour), at startup, when the app comes back to the front and when it comes back online.
+    - The sort and the pages rotate, so the works change.
+    - Each slot is filled with one story; the same story every time that post is drawn. A slot drawn with none in stock keeps its book, so a card never changes under the reader.
+    - The web build has no native HTTP and shows the books.
+  - **Shared filters:** `www/js/erotica-filter.js` holds the hard ban, `ao3Ban` and the AO3 listing parser. The builder (through `tools/data/erotica.mjs`) and the app use the same file.
+    - Never minors, incest, non-consent or animals.
+    - AO3 works must be rated Explicit and marked "No Archive Warnings Apply", with a real summary and 800–80,000 words.
+  - **Cards (`reads.js`):** a shelf card (kicker "Contemporary erotica · On the shelf · Novel", author · year, the description, tags, "About the book →"). AO3 cards are as before.
+  - **Classic works:** when Gutendex is down (it refused the W46 build, losing nine works), the builder searches Project Gutenberg's own catalog feed (`pg_catalog.csv`, fetched once a build), and logs the id it found so it can be pinned.
+- **Tested:**
+  - Offline build.
+  - The listing filter on a synthetic AO3 page: it kept the Explicit, warning-free works and dropped Mature, "Creator Chose Not To Use", step-family, dub-con, too short and empty summary.
+  - The slot filling with a fake native bridge: two pages, then a skipped refresh; stable slots; a slot with no stock keeping its book.
+  - The cards in Chromium.
+  - The new quote parser against 110 cached Wikiquote pages: 28 lines dropped, all citations, untranslated or title lists.

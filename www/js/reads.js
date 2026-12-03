@@ -1,9 +1,11 @@
 // Long reads: 4–5 paragraph excerpts from public-domain novels, whole poems and
 // longer article passages, classic erotica (excerpts, poems and whole tales), and contemporary
-// erotica from Archive of Our Own. They open short; tap to read the rest.
+// erotica: books from the shelf, and stories from Archive of Our Own (fetched by the phone, ao3.js).
+// They open short; tap to read the rest.
 import { el } from './util.js';
 
 export function readBody(p) {
+  if (p.shelf) return shelfBook(p);
   if (p.contemporary) return storyLink(p);
   const kind = p.kind === 'poem' ? (p.erotica ? `From ${p.book || 'a book of verse'}` : 'Poem') : p.kind === 'novel' ? `From ${p.book || 'a novel'}` : 'Long read';
   const kicker = el('div.kicker', p.erotica ? `${p.tale ? 'A bawdy tale' : 'Classic erotica'} · ${kind}` : kind);
@@ -38,4 +40,14 @@ function storyLink(p) {
     ...(p.paras || []).map((t) => el('p', t)),
     p.tags?.length ? el('div.read-tags', p.tags.join(' · ')) : null, meta ? el('div.read-meta', meta) : null,
     el('a.read-out', { href: p.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, 'Read the story on AO3 →'));
+}
+
+// a book from the shelf: a published work of contemporary erotica, in our own words, and where to read about it
+const BOOK = { novel: 'Novel', memoir: 'Memoir', essay: 'Essays', guide: 'Guide', anthology: 'Anthology' };
+function shelfBook(p) {
+  return el('div.textpost.read.shelf', el('div.kicker', `Contemporary erotica · On the shelf · ${BOOK[p.bookKind] || 'Book'}`), el('h3', p.title),
+    el('div.read-by', `${p.author}${p.year ? ` · ${p.year}` : ''}`),
+    ...(p.paras || []).map((t) => el('p', t)),
+    p.tags?.length ? el('div.read-tags', p.tags.join(' · ')) : null,
+    p.url ? el('a.read-out', { href: p.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, 'About the book →') : null);
 }

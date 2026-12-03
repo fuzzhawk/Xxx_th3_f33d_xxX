@@ -40,7 +40,8 @@ Wikipedia topic above.
 
 ### Memes — 10%
 Humorous images juxtaposed with snippets from the Wikipedia section, plus quotes
-from Robert Anton Wilson, William S. Burroughs, Tom Robbins and other offbeat authors.
+from Robert Anton Wilson, William S. Burroughs, Tom Robbins and other offbeat writers,
+philosophers and magicians (the roster is `quoteAuthors` in `tools/data/config.json`).
 Also memes collected from knowyourmeme.com.
 
 ### Made-up products — 5%

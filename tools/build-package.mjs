@@ -26,6 +26,8 @@ import { imagesBuilder } from './images.mjs';
 import { DECK, QUESTIONS } from '../www/js/oracle-data.js';
 import { selfCare, selfCareFlavors, fallbackQuotes, videoAvoid, videoAvoidTitle } from './data/content.mjs';
 import { eroticaWorks, eroticaHardBan, eroticaSoftBan, eroticaLightBan, eroticaTaleBan, eroticaSensual } from './data/erotica.mjs';
+import { eroticaShelf } from './data/erotica-shelf.mjs';
+import { ao3Ban } from '../www/js/erotica-filter.js';
 import { productClassics, productParts } from './data/products-data.mjs';
 import { memeText, memeWeights, memeImageCount } from './data/memes-data.mjs';
 
@@ -263,13 +265,22 @@ async function buildWiki(groups = topics.wiki, wantN = null, extra = {}) {
 
 // ------------------------------------------------------------------ Wikiquote
 async function buildQuotes(authors = config.quoteAuthors, tag = '') {
-  const quotes = [];
-  await pool(few(authors, 8), 4, async (author) => {
+  const quotes = [], cap = config.quotesPerAuthor ?? 40;
+  await pool(few(authors, 8), 3, async (author) => {
     try {
-      const j = await fetchJSON(`https://en.wikiquote.org/w/api.php?${new URLSearchParams({ action: 'parse', page: author, prop: 'text', redirects: '1', format: 'json', formatversion: '2' })}`);
-      const got = parseWikiquote(j.parse?.text || '');
-      got.forEach((q) => quotes.push({ author, text: q }));
-      log(`quotes: ${author} -> ${got.length}`);
+      // Wikimedia answers a busy client with a plain-text "too many requests" (and HTTP 200): wait and ask again
+      let j = null;
+      for (let k = 0; !j; k++) {
+        const t = await fetchText(`https://en.wikiquote.org/w/api.php?${new URLSearchParams({ action: 'parse', page: author, prop: 'text', redirects: '1', disabletoc: '1', format: 'json', formatversion: '2' })}`);
+        if (t.trimStart().startsWith('{')) j = JSON.parse(t);
+        else if (k >= 3) throw new Error(`not JSON: ${clip(t.trim(), 60)}`);
+        else await sleep(8000 * (k + 1));
+      }
+      if (j.error) throw new Error(j.error.code === 'missingtitle' ? 'no page' : j.error.code);
+      // the biggest pages would drown the rest: a sample of each author's lines, the shorter ones first
+      const got = parseWikiquote(j.parse?.text || ''), keep = shuffle(got).sort((a, b) => (a.length > 160) - (b.length > 160)).slice(0, cap);
+      keep.forEach((q) => quotes.push({ author, text: q }));
+      log(`quotes: ${author} -> ${keep.length}${got.length > keep.length ? ` of ${got.length}` : ''}`);
     } catch (e) { warn(`wikiquote ${author}: ${e.message}`); }
   });
   if (tag) { report.sources[`${tag}Quotes`] = quotes.length; return quotes; }
@@ -277,34 +288,63 @@ async function buildQuotes(authors = config.quoteAuthors, tag = '') {
   if (quotes.length < 40) fallbackQuotes.forEach(([author, text]) => quotes.push({ author, text }));
   return quotes;
 }
+// A quote is a top-level bullet of the page's own sections (not the contents, not "Quotes about",
+// misattributed or disputed). For a translated author the top bullet is often the original and the
+// bullet under it the English: the English one is taken, and a quote with no English is dropped.
+const EN_WORDS = new Set('the and of to is in that it you i we be not are what for with as his her my your all but our this there who one no was have from by on they can will its me he she do if so or'.split(' '));
+const FOREIGN = new Set('le la les des est une un que qui ne pas et du au aux dans pour sur avec il elle nous vous ils sont cette ces quand rien toujours mais sans plus tout comme sunt non quod cum sed ut enim atque esse aut hoc nec der die das und ist nicht ein eine zu mit sich auf auch wie el los las del por con una para como pero muy'.split(' '));
+const englishish = (s) => {
+  const w = s.toLowerCase().match(/[a-z\u00c0-\u024f']+/g) || [];
+  if (w.length < 4) return false;
+  const hits = w.filter((x) => EN_WORDS.has(x)).length, acc = (s.match(/[\u00c0-\u024f]/g) || []).length / Math.max(1, s.replace(/[^a-z\u00c0-\u024f]/gi, '').length);
+  // and not an untranslated original: French, Latin, German or Spanish words outnumbering the English
+  const foreign = w.filter((x) => FOREIGN.has(x)).length;
+  return hits / w.length >= 0.12 && acc < 0.03 && foreign < Math.max(1, hits);
+};
+// a source line or a bare title, not a quote: "The Wedding on the Eiffel Tower (1922), Preface", “A Treatise on Mannequins”
+const CITATION = /^[^.!?]*\(\d{3,4}\)[^.!?]*$|^[“"‘'][^”"’]{0,60}[”"’]$|\bpp?\.\s*\d|\bch\.\s*\d|\b(?:quoted|cited) in\b|^catchphrase\b|\b(?:Books|Press|Publishers|Publishing|Edition|Volume)\b[^.!?]*\d{4}|\(\d{4}\)\s*p/;
+// a list of titles, not a sentence: "Virtual Light, Idoru, All Tomorrow's Parties"
+const titleList = (s) => { const w = s.split(/\s+/).filter((x) => /[a-z]/i.test(x)); return !/[.!?…]["”’]?$/.test(s) && w.filter((x) => /^[“"‘']?[A-Z0-9]/.test(x)).length / Math.max(1, w.length) > 0.6; };
 function parseWikiquote(html) {
   const STOP = /misattributed|disputed|about |quotes about|external links|see also|sources|references|attributed|notes/i;
   const tagRe = /<(\/?)(ul|li|h2)\b[^>]*>/gi;
-  let depth = 0, inLi = false, liStart = 0, stopped = false;
+  html = html.replace(/<div[^>]*\bid="toc"[\s\S]*?<\/ul>\s*<\/div>/i, ''); // the contents, if the API left them in
+  let depth = 0, stopped = false, lastH2 = -1;
+  let top = null, sub = null; // the top bullet ({ start, own, en }) and a second-level bullet's start
   const out = [];
-  let m, lastH2 = -1;
+  let m;
+  const clean = (frag) => stripTags(frag).replace(/\s*\[\d+\]/g, '').replace(/^(?:english )?translation:\s*/i, '')
+    .replace(/\s*\((?:[A-Z][\w.-]* ){0,3}(?:trans(?:lation|lated|\.)?|tr\.)[^()]*\)\s*$/i, '') // "(Hays translation)"
+    .replace(/\s*\((?:pp?\.|ch\.|chapter|page)\s*[\w–-]+\)\s*\.?$|\s+pp?\.\s?\d+[\d–-]*\.?$/i, '') // "(p. 135)", "p.83"
+    .replace(/\s+([,.;:!?])/g, '$1').replace(/\s{2,}/g, ' ').trim();
+  const finish = () => {
+    if (!top) return;
+    const own = top.own ?? clean(top.text || ''), q = englishish(own) ? own : top.en && englishish(top.en) ? top.en : '';
+    top = null;
+    if (q && q.length >= 25 && q.length <= 230 && !/^(p\.|pp\.|chapter|page|as quoted|source|vol)/i.test(q) && !/https?:/.test(q) && !/^\d+(?:\.\d+)*\s+\S/.test(q) && !CITATION.test(q) && !titleList(q)) out.push(q);
+  };
   while ((m = tagRe.exec(html))) {
-    const [full, close, tag] = m;
-    const t = tag.toLowerCase();
-    if (t === 'h2' && !close) { lastH2 = m.index; continue; }
-    if (t === 'h2' && close) {
-      const title = stripTags(html.slice(lastH2, m.index));
-      stopped = STOP.test(title);
+    const [full, close, tag] = m, t = tag.toLowerCase();
+    if (t === 'h2') {
+      if (!close) { finish(); lastH2 = m.index; } else stopped = STOP.test(stripTags(html.slice(lastH2, m.index)));
       continue;
     }
     if (stopped) continue;
     if (t === 'ul') {
-      if (!close) { if (inLi && depth === 1) { push(html.slice(liStart, m.index)); inLi = false; } depth++; }
-      else depth = Math.max(0, depth - 1);
-    } else if (t === 'li' && depth === 1) {
-      if (!close) { inLi = true; liStart = m.index + full.length; }
-      else if (inLi) { push(html.slice(liStart, m.index)); inLi = false; }
+      if (!close) { if (top && depth === 1 && top.own == null) top.own = clean(html.slice(top.start, m.index)); depth++; }
+      else { depth = Math.max(0, depth - 1); if (depth === 0) finish(); }
+    } else if (t === 'li') {
+      if (/toclevel/.test(full)) continue;
+      if (depth === 1) {
+        if (!close) { finish(); top = { start: m.index + full.length }; }
+        else if (top) { if (top.own == null) top.own = clean(html.slice(top.start, m.index)); finish(); }
+      } else if (depth === 2 && top) {
+        if (!close) sub = m.index + full.length;
+        else if (sub != null) { if (top.en == null) top.en = clean(html.slice(sub, m.index).replace(/<ul[\s\S]*$/i, '')); sub = null; }
+      }
     }
   }
-  function push(frag) {
-    const s = stripTags(frag).replace(/\s*\[\d+\]/g, '');
-    if (s.length >= 25 && s.length <= 230 && !/^(p\.|pp\.|chapter|page|as quoted|source|vol)/i.test(s) && !/https?:/.test(s)) out.push(s);
-  }
+  finish();
   return [...new Set(out)];
 }
 
@@ -1105,6 +1145,33 @@ function eroTales(body, w, o) {
   tales.sort((a, b) => b.score - a.score);
   return shuffle(tales.slice(0, Math.ceil(o.count * 1.5))).slice(0, o.count).map((t) => t.x);
 }
+// Project Gutenberg's catalog, the feed it offers for programs (pg_catalog.csv), for when Gutendex is
+// down: fetched at most once a build, and only then. Its rows have no download counts, so the
+// works' own title and author patterns pick the book.
+let gutCatalog = null;
+function parseCSV(s) {
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(f); f = ''; }
+    else if (c === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows;
+}
+async function gutCatalogFind(w) {
+  gutCatalog ||= fetchText('https://www.gutenberg.org/cache/epub/feeds/pg_catalog.csv', { timeout: 180000, retries: 1 }).then((t) => {
+    const [head, ...rows] = parseCSV(t), col = (n) => head.indexOf(n);
+    const [id, type, title, lang, authors] = ['Text#', 'Type', 'Title', 'Language', 'Authors'].map(col);
+    return rows.filter((r) => r[type] === 'Text' && /\ben\b/.test(r[lang] || '')).map((r) => ({ id: +r[id], title: (r[title] || '').replace(/\s+/g, ' '), authors: (r[authors] || '').split(';').map((a) => ({ name: a.trim() })) }));
+  });
+  gutCatalog.catch(() => { gutCatalog = null; });
+  const all = await gutCatalog;
+  return { results: all.filter((b) => (!w.title || w.title.test(b.title)) && (!w.author || b.authors.some((a) => w.author.test(a.name)))).slice(0, 12) };
+}
 async function buildErotica() {
   const posts = [], per = {}, books = {};
   for (const w of eroticaWorks) {
@@ -1145,13 +1212,17 @@ async function buildErotica() {
     let ok = false;
     for (const gid of w.ids || []) if ((ok = await attempt({ id: gid, url: `https://www.gutenberg.org/cache/epub/${gid}/pg${gid}.txt` }))) break;
     if (!ok) {
-      try {
-        const j = await gutendex({ search: w.search, languages: 'en' });
-        const fit = (j.results || []).filter((b) => !tried.has(b.id) && (!w.title || w.title.test(b.title)) && (!w.author || (b.authors || []).some((a) => w.author.test(a.name))) && gutTextUrl(b))
+      // Gutendex, or when it is down (as it often is) Project Gutenberg's own catalog feed
+      let j = null, via = 'Gutendex';
+      try { j = await gutendex({ search: w.search, languages: 'en' }); } catch (e) { misses.push(`gutendex: ${e.message}`); }
+      if (!j && (w.title || w.author)) try { j = await gutCatalogFind(w); via = 'the Gutenberg catalog'; } catch (e) { misses.push(`gutenberg catalog: ${e.message}`); }
+      if (j) {
+        const fit = (j.results || []).filter((b) => !tried.has(b.id) && (!w.title || w.title.test(b.title)) && (!w.author || (b.authors || []).some((a) => w.author.test(a.name))) && (via !== 'Gutendex' || gutTextUrl(b)))
           .sort((a, b) => (b.download_count || 0) - (a.download_count || 0));
-        if (!fit.length && !misses.length) misses = [`not on Gutendex ("${w.search}")`];
-        for (const b of fit.slice(0, w.multi || 1)) if ((ok = await attempt({ id: b.id, url: gutTextUrl(b), title: b.title, listed: true }))) break;
-      } catch (e) { misses.push(`gutendex: ${e.message}`); }
+        if (!fit.length && !misses.length) misses = [`not on ${via} ("${w.search}")`];
+        for (const b of fit.slice(0, w.multi || 1)) if ((ok = await attempt({ id: b.id, url: gutTextUrl(b) || `https://www.gutenberg.org/cache/epub/${b.id}/pg${b.id}.txt`, title: b.title, listed: true }))) break;
+        if (ok && via !== 'Gutendex') log(`erotica: ${w.key} found through ${via}; pin its id in tools/data/erotica.mjs`);
+      }
     }
     for (const m of misses) warn(`erotica ${w.key}: ${m}`);
     per[w.key] = got.length; books[w.key] = used || 'none';
@@ -1163,44 +1234,44 @@ async function buildErotica() {
   return posts;
 }
 
-// ---- contemporary erotica: explicit original fiction from Archive of Our Own. The stories are their
-// authors' and stay on AO3: a post carries only what AO3's own listings show (title, author, the
-// author's summary, tags, length), with a link to read the story there. Only works rated Explicit,
-// marked "No Archive Warnings Apply", and clear of anything about minors, family, force or animals.
-const AO3 = 'https://archiveofourown.org';
-const ao3Ban = /\b(?:underage|under-age|teen\w*|high ?school|school\w*|student\w*|college|campus|age ?play|age ?gap|ageplay|incest\w*|step-?\w+|non-?con\w*|dub-?con\w*|dubious|consent issues|rape\w*|forced|coerc\w*|minor\w*|daddy|mommy|lolita|loli|shota|barely legal|virgin\w*|bestial\w*|zoophil\w*|tentacle\w*|monster\w*|blackmail\w*|drugged|sleep sex|somnophil\w*|noncon\w*|abuse\w*|kidnap\w*|slave\w*)\b/i;
+// ---- contemporary erotica. AO3 refuses servers (it answered the builder with HTTP 418, and sends
+// other datacenter traffic to its "bot servers"), so the package no longer fetches it. Instead:
+//   the shelf  published contemporary erotica (tools/data/erotica-shelf.mjs): our own lines about
+//              each book and a link to its Wikipedia article, never the book's text.
+//   AO3 slots  posts the phone fills with an AO3 story it fetched itself (www/js/ao3.js), filtered by
+//              the same bans; each carries a shelf book of its own to show when the phone has none.
+// Half of the share is each. No shelf book comes back until every one has been shown.
+async function shelfLink(w) {
+  const terms = w.wiki || `${w.title} ${w.by.replace(/\(.*?\)/g, '')}`;
+  try {
+    const j = await fetchJSON(wq({ action: 'query', list: 'search', srsearch: terms, srlimit: '5' }));
+    const key = eroNorm(w.title.split(':')[0]).split(' ').filter((x) => x.length > 2 && !['the', 'and'].includes(x)).slice(0, 2);
+    const hit = (j.query?.search || []).find((r) => key.every((k) => eroNorm(r.title).includes(k))) || (j.query?.search || []).find((r) => eroNorm(r.title).includes(eroNorm(w.by.split(' (')[0]).split(' ').pop()));
+    if (hit) return { url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, '_'))}`, wiki: hit.title };
+  } catch (e) { warn(`shelf ${w.key}: ${e.message}`); }
+  return { url: `https://en.wikipedia.org/w/index.php?${new URLSearchParams({ search: terms })}` };
+}
 async function buildContemporary() {
   const R = config.reads || {}, n = QUICK ? 4 : R.contemporary ?? 16;
   if (!n) return [];
-  const found = [], ids = new Set();
-  for (const sort of ['kudos_count', 'revised_at', 'hits']) for (const page of [1, 2]) {
-    if (found.length >= n * 3) break;
-    const url = `${AO3}/tags/${encodeURIComponent('Original Work')}/works?${new URLSearchParams({ 'work_search[sort_column]': sort, 'work_search[language_id]': 'en', 'work_search[rating_ids]': '13', 'work_search[complete]': 'T', page: String(page) })}`;
-    let html;
-    try { html = await fetchText(url, { timeout: 30000, retries: 1, ua: BROWSER_UA }); } catch (e) { warn(`ao3 ${sort} p${page}: ${e.message}`); continue; }
-    for (const chunk of html.split(/<li id="work_/).slice(1)) {
-      const id = (chunk.match(/^(\d+)/) || [])[1], title = stripTags((chunk.match(/<h4 class="heading">\s*<a href="\/works\/\d+">([\s\S]*?)<\/a>/) || [])[1] || '');
-      if (!id || !title || ids.has(id)) continue;
-      const by = [...chunk.matchAll(/<a rel="author" href="[^"]*">([^<]+)<\/a>/g)].map((m) => decodeEntities(m[1])).join(', ') || 'Anonymous';
-      const rating = (chunk.match(/<span class="rating-[^"]*"[^>]*title="([^"]+)"/) || [])[1], warns = (chunk.match(/<span class="warning-[^"]*"[^>]*title="([^"]+)"/) || [])[1];
-      const tags = [...chunk.matchAll(/<a class="tag" href="[^"]*">([^<]+)<\/a>/g)].map((m) => decodeEntities(m[1])).filter((t) => !/^(?:Original Work|No Archive Warnings Apply|Creator Chose Not To Use Archive Warnings)$/.test(t));
-      const sum = (chunk.match(/<blockquote class="userstuff summary">([\s\S]*?)<\/blockquote>/) || [])[1] || '';
-      const paras = sum.split(/<\/p>|<br\s*\/?>/i).map(stripTags).filter((x) => x.length > 2).slice(0, 4).map((x) => clip(x, 520));
-      const num = (re) => +((chunk.match(re) || [])[1] || '0').replace(/,/g, '');
-      const words = num(/<dd class="words">([\d,]+)<\/dd>/), kudos = num(/<dd class="kudos">\s*<a[^>]*>([\d,]+)<\/a>/), chapters = stripTags((chunk.match(/<dd class="chapters">([\s\S]*?)<\/dd>/) || [])[1] || '');
-      const all = `${title} ${paras.join(' ')} ${tags.join(' ')}`;
-      if (rating !== 'Explicit' || warns !== 'No Archive Warnings Apply' || !paras.join('').length || paras.join(' ').length < 60) continue;
-      if (words < 800 || words > 80000 || ao3Ban.test(all) || eroticaHardBan.test(all)) continue;
-      ids.add(id);
-      found.push({ kind: 'story', title, author: by, paras, tags: tags.slice(0, 8), words, kudos, chapters, url: `${AO3}/works/${id}?view_adult=true`, source: 'Archive of Our Own', topic: 'erotica', erotica: true, contemporary: true });
-    }
-    await sleep(2000);
-  }
-  report.sources.contemporary = found.length;
-  log(`contemporary erotica: ${found.length} works from AO3`);
-  // the best loved, and a few new ones
-  found.sort((a, b) => b.kudos - a.kudos);
-  return shuffle(found.slice(0, Math.ceil(n * 1.8))).slice(0, n);
+  const slots = Math.floor(n / 2), books = n;
+  // every book passes the bans too; the ones not yet shown first (in random order), then the longest unseen
+  const ok = eroticaShelf.filter((w) => { const t = [w.title, w.by, ...w.about, ...w.tags].join(' '); const bad = ao3Ban.test(t) || eroticaHardBan.test(t); if (bad) warn(`shelf ${w.key}: blurb fails the bans`); return !bad; });
+  const used = history.shelf || [], fresh = shuffle(ok.filter((w) => !used.includes(w.key)));
+  const pick = [...fresh, ...used.map((k) => ok.find((w) => w.key === k)).filter(Boolean)].slice(0, books);
+  if (fresh.length < books) warn(`shelf: only ${fresh.length} unshown books for ${books} posts; reusing the longest unseen. Add books to tools/data/erotica-shelf.mjs`);
+  const out = [];
+  await pool(pick, 3, async (w) => {
+    const link = await shelfLink(w);
+    out.push({ kind: 'shelf', title: w.title, author: w.by, year: w.year, paras: w.about, tags: w.tags, bookKind: w.kind, shelfKey: w.key, ...link, source: 'The shelf', topic: 'erotica', erotica: true, contemporary: true, shelf: true });
+  });
+  // the freshest books are shown as themselves; the rest wait behind the AO3 slots (and are only marked
+  // as shown, in history, when they are the post itself)
+  out.sort((a, b) => pick.findIndex((w) => w.key === a.shelfKey) - pick.findIndex((w) => w.key === b.shelfKey));
+  out.slice(out.length - slots).forEach((p) => { p.ao3slot = true; });
+  report.sources.contemporary = { shelf: out.length - slots, ao3Slots: slots, linked: out.filter((p) => p.wiki).length };
+  log(`contemporary erotica: ${out.length - slots} shelf books, ${slots} AO3 slots (${out.filter((p) => p.wiki).length}/${out.length} linked to Wikipedia)`);
+  return out;
 }
 
 // Novels, poems and erotica don't depend on the week's Wikipedia picks, and Gutendex is slow, so
@@ -1250,7 +1321,7 @@ async function readsPrefetch() {
     const j = await fetchJSON(`https://poetrydb.org/random/${QUICK ? 20 : R.poemsFetch || 120}`, { timeout: 30000 });
     for (const p of shuffle(j || []).filter((p) => +p.linecount >= 8 && +p.linecount <= (R.poemMaxLines || 70)).slice(0, R.poems || 60)) out.push({ kind: 'poem', title: p.title, author: p.author, lines: p.lines, url: `https://www.google.com/search?q=${encodeURIComponent(`${p.title} ${p.author}`)}`, source: 'PoetryDB' });
   } catch (e) { warn(`poetrydb: ${e.message}`); }
-  const [ero, modern] = await Promise.all([buildErotica(), buildContemporary().catch((e) => { warn(`ao3: ${e.message}`); return []; })]);
+  const [ero, modern] = await Promise.all([buildErotica(), buildContemporary().catch((e) => { warn(`contemporary: ${e.message}`); return []; })]);
   return { out, ero, modern, books: books.length };
 }
 async function buildReads(wiki, early) {
@@ -1261,9 +1332,9 @@ async function buildReads(wiki, early) {
     for (let i = 0; i < n; i++) out.push(i % 3 === 1 ? { kind: 'poem', title: `Offline poem ${i}`, author: 'Anonymous', lines: Array.from({ length: 14 }, (_, k) => `Placeholder line ${k + 1} of a poem for layout testing`) } : { kind: i % 3 ? 'article' : 'novel', title: `Offline long read ${i}`, book: 'A Test Book', author: 'A. Writer', paras: Array.from({ length: 5 }, (_, k) => `Paragraph ${k + 1}. This is placeholder text for the long reads layout, written so the card has something to fold and unfold. It is never committed.`) });
     // classic erotica fixtures: always shown (no adult flag), flagged erotica
     const ero = { book: 'A Classic of Love', author: 'An Old Poet', year: 1866, source: 'Project Gutenberg', topic: 'erotica', erotica: true, url: 'https://www.gutenberg.org/' };
-    out.splice(0, 3, { kind: 'novel', title: 'Offline erotica excerpt', ...ero, paras: Array.from({ length: 4 }, (_, k) => `Paragraph ${k + 1} of a classic erotica excerpt. Placeholder text for the long reads layout; the real package takes a vetted passage from Project Gutenberg.`) },
+    out.splice(0, 4, { kind: 'novel', title: 'Offline erotica excerpt', ...ero, paras: Array.from({ length: 4 }, (_, k) => `Paragraph ${k + 1} of a classic erotica excerpt. Placeholder text for the long reads layout; the real package takes a vetted passage from Project Gutenberg.`) },
       { kind: 'poem', title: 'Offline erotic poem', ...ero, lines: Array.from({ length: 12 }, (_, k) => (k % 5 === 4 ? '' : `Placeholder line ${k + 1} of a love poem`)) },
-      { kind: 'story', title: 'Offline contemporary story', author: 'A. Writer', paras: ['The author’s own summary of a story on Archive of Our Own: a placeholder for the layout.'], tags: ['Romance', 'Explicit Sexual Content'], words: 5400, kudos: 210, chapters: '1/1', url: 'https://archiveofourown.org/', source: 'Archive of Our Own', topic: 'erotica', erotica: true, contemporary: true });
+      ...eroticaShelf.slice(0, 2).map((w, k) => ({ kind: 'shelf', title: w.title, author: w.by, year: w.year, paras: w.about, tags: w.tags, bookKind: w.kind, shelfKey: w.key, url: `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(w.title)}`, source: 'The shelf', topic: 'erotica', erotica: true, contemporary: true, shelf: true, ao3slot: k === 1 })));
     return out.map((x, i) => ({ id: `rd-off-${i}`, cat: 'read', sub: x.kind, ...x }));
   }
   const { out, ero, modern = [], books } = await (early || readsPrefetch());
@@ -1530,6 +1601,7 @@ async function main() {
     add('kym', posts.meme.filter((p) => p.sub === 'kym').map((p) => p.link));
     add('product', posts.product.map((p) => p.name));
     add('news', posts.news.map((p) => p.url));
+    { const shown = posts.read.filter((p) => p.shelf && !p.ao3slot).map((p) => p.shelfKey); history.shelf = [...(history.shelf || []).filter((k) => !shown.includes(k)), ...shown]; } // a book shown again goes to the back
     writeJSON(historyPath, history);
   }
   log(`Wrote ${dir}: ${total} posts, ~${estHours.toFixed(1)} h`, counts);
