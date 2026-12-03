@@ -1146,6 +1146,9 @@ The first version swapped cells between two prepared pictures. Now nothing is pa
     - Never minors, incest, non-consent or animals.
     - AO3 works must be rated Explicit and marked "No Archive Warnings Apply", with a real summary and 800–80,000 words.
   - **Cards (`reads.js`):** a shelf card (kicker "Contemporary erotica · On the shelf · Novel", author · year, the description, tags, "About the book →"). AO3 cards are as before.
+  - **Gutenberg outages:** www.gutenberg.org went down for maintenance during this build. Its 503 asks for a six-hour `Retry-After`, which `fetchText` used to honour, so the build slept until its timeout.
+    - A server asking for more than two minutes now counts as down, and the request fails at once.
+    - `gutText` then takes the texts from Project Gutenberg's mirrors (aleph.gutenberg.org, gutenberg.pglaf.org, xmission) in their directory layout. gutenberg.org isn't asked again that build, nor is a mirror that fails other than with a 404.
   - **Classic works:** when Gutendex is down (it refused the W46 build, losing nine works), the builder searches Project Gutenberg's own catalog feed (`pg_catalog.csv`, fetched once a build), and logs the id it found so it can be pinned.
 - **Tested:**
   - Offline build.

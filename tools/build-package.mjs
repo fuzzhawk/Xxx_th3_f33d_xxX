@@ -95,7 +95,12 @@ async function fetchText(url, { headers = {}, timeout = 20000, retries = 4, ua =
     const timer = setTimeout(() => ctl.abort(), timeout);
     try {
       const res = await fetch(url, { headers: { 'User-Agent': ua, 'Accept-Language': 'en-US,en;q=0.8', ...headers }, signal: ctl.signal, redirect: 'follow' });
-      if (res.status === 429 || res.status >= 500) throw Object.assign(new Error(`HTTP ${res.status}`), { retry: true, wait: (+res.headers.get('retry-after') || 0) * 1000 });
+      // busy or down: retry, waiting what the server asks within reason. A server that asks for more than
+      // two minutes (gutenberg.org's maintenance page asks for six hours) is down: fail now instead
+      if (res.status === 429 || res.status >= 500) {
+        const ra = +res.headers.get('retry-after') || 0;
+        throw Object.assign(new Error(`HTTP ${res.status}${ra > 120 ? ` (down, retry after ${Math.round(ra / 60)} min)` : ''}`), ra > 120 ? { status: res.status } : { retry: true, wait: ra * 1000 });
+      }
       if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
       return await res.text();
     } catch (e) {
@@ -997,6 +1002,34 @@ function gutendex(params) {
   gutQueue = p.catch(() => {});
   return p;
 }
+// A Project Gutenberg text by ebook id (and the URL Gutendex or the catalog gave, if any). When
+// www.gutenberg.org is down (its maintenance page answers 503), the rest of the build takes the same
+// files from Project Gutenberg's mirrors, in their directory layout (1342 -> 1/3/4/1342/1342-0.txt);
+// a mirror that fails other than with a 404 is not asked again.
+const GUT_MIRRORS = ['https://aleph.gutenberg.org', 'https://gutenberg.pglaf.org', 'https://mirrors.xmission.com/gutenberg'];
+const gutDir = (id) => { const s = String(id); return s.length === 1 ? `0/${s}` : `${s.slice(0, -1).split('').join('/')}/${s}`; };
+let gutDown = false;
+const deadMirrors = new Set();
+async function gutText(id, url, opts = {}) {
+  if (!gutDown) {
+    try { return await fetchText(url || `https://www.gutenberg.org/cache/epub/${id}/pg${id}.txt`, opts); } catch (e) {
+      if (e.status && e.status < 500) throw e;
+      if (!gutDown) { gutDown = true; warn(`gutenberg.org unavailable (${e.message}): texts come from its mirrors for the rest of the build`); }
+    }
+  }
+  let last = null;
+  for (const m of GUT_MIRRORS) {
+    if (deadMirrors.has(m)) continue;
+    for (const f of [`${id}-0.txt`, `${id}.txt`]) {
+      try { return await fetchText(`${m}/${gutDir(id)}/${f}`, { ...opts, timeout: Math.min(opts.timeout || 30000, 30000), retries: 0 }); } catch (e) {
+        last = e;
+        if (e.status === 404) continue;
+        deadMirrors.add(m); warn(`gutenberg mirror ${m}: ${e.message}`); break;
+      }
+    }
+  }
+  throw last || new Error('no gutenberg mirror left');
+}
 const gutTextUrl = (b) => { const f = b.formats || {}; const k = Object.keys(f).filter((x) => x.startsWith('text/plain') && !f[x].endsWith('.zip')).sort((a) => (/utf-8/i.test(a) ? -1 : 1))[0]; return k && f[k]; };
 // the body of a Project Gutenberg plain-text file, without licence, italics marks or footnote markers
 function gutBody(t) {
@@ -1181,7 +1214,7 @@ async function buildErotica() {
     const attempt = async (c) => {
       tried.add(c.id);
       let raw;
-      try { raw = await fetchText(c.url, { timeout: 60000, retries: 1 }); } catch (e) { misses = [`#${c.id}: ${e.message}`]; return false; }
+      try { raw = await gutText(c.id, c.url, { timeout: 60000, retries: 1 }); } catch (e) { misses = [`#${c.id}: ${e.message}`]; return false; }
       const head = (raw.slice(0, 4000).match(/^Title:\s*(.+)$/m) || [])[1] || '';
       if (!c.listed && w.title && !w.title.test(head)) { misses = [`#${c.id} is "${clip(head, 60)}", not this work`]; return false; }
       const body = gutBody(raw), paras = body.split(/\n\s*\n/).map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean), lines = body.split('\n');
@@ -1297,7 +1330,7 @@ async function readsPrefetch() {
   if (noGut.length) warn(`gutendex failed for ${noGut.length} novel topics, used known books instead: ${noGut.slice(0, 3).join(', ')}`);
   await pool(shuffle(books).slice(0, QUICK ? 2 : R.books || 30), 3, async (b) => {
     try {
-      const raw = await fetchText(b.txt, { timeout: 40000, retries: 1 });
+      const raw = await gutText(b.id, b.txt, { timeout: 40000, retries: 1 });
       if (b.expect) {
         const hd = raw.slice(0, 4000), title = (hd.match(/^Title:\s*(.+)$/m) || [])[1] || '';
         if (!eroNorm(title).includes(eroNorm(b.expect))) { warn(`gutenberg #${b.id}: "${clip(title, 60)}" is not ${b.expect}`); return; }
